@@ -21,7 +21,10 @@ This is an unofficial model. It is not a site of Siam Commercial Bank, its group
    Copyright 2012 Nathan Koenig, Creative Commons Attribution 3.0 Unported
    https://creativecommons.org/licenses/by/3.0/  Recoloured and reduced in size.
 
-5. Font IBM Plex Sans Thai, loaded from Google Fonts
+5. Signatures for the open relays: @noble/secp256k1
+   Copyright (c) 2019 Paul Miller (https://paulmillr.com), MIT License, text below.
+
+6. Font IBM Plex Sans Thai, loaded from Google Fonts
    Copyright (c) 2017 IBM Corp., SIL Open Font License 1.1
 
 ================================================================================
