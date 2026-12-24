@@ -1,12 +1,13 @@
 (() => {
-  const o = document.querySelector('#o'), R = {}, show = () => { o.textContent = Object.entries(R).map(([k, v]) => k.padEnd(30) + v).join('\n'); }, rid = () => Math.random().toString(36).slice(2, 12), U = 'wss://0.peerjs.com/peerjs?key=peerjs&version=1.5.4';
-  function sock(name, id, f) { const t = performance.now(), w = new WebSocket(`${U}&id=${id}&token=${rid()}`); R[name] = '...'; w.onmessage = e => { const m = JSON.parse(e.data); if (m.type === 'OPEN') { R[name] = `open ${(performance.now() - t) | 0}`; f && f(w); } else { const c = (w.c ||= {}); c[m.type] = (c[m.type] || 0) + 1; if (m.type === 'ERROR') R[name] += ' ' + JSON.stringify(m.payload); w.on?.(m); R[name] = R[name].replace(/ \{.*$/, '') + ' ' + JSON.stringify(c); } show(); }; w.onclose = e => { R[name] += ` closed ${e.code} ${e.reason} @${(performance.now() - t) | 0}`; show(); }; return w; }
-  const send = (w, dst, n) => w.send(JSON.stringify({ type: 'CANDIDATE', dst, payload: { m: 'x'.repeat(n || 900), r: 'abcdefgh' } }));
-  sock('idle', 'tp' + rid());
-  setTimeout(() => sock('burst of 12 to nobody', 'tp' + rid(), w => { for (let i = 0; i < 12; i++) send(w, 'tpn' + rid()); }), 1500);
-  setTimeout(() => sock('12 spaced 150 ms', 'tp' + rid(), w => { let i = 0; const h = setInterval(() => { send(w, 'tpn' + rid()); if (++i >= 12) clearInterval(h); }, 150); }), 3000);
-  setTimeout(() => sock('12 spaced 500 ms', 'tp' + rid(), w => { let i = 0; const h = setInterval(() => { if (w.readyState === 1) send(w, 'tpn' + rid()); if (++i >= 12) clearInterval(h); }, 500); }), 4500);
-  setTimeout(() => sock('heartbeats only', 'tp' + rid(), w => { setInterval(() => w.readyState === 1 && w.send('{"type":"HEARTBEAT"}'), 1000); }), 6000);
-  setTimeout(() => { const ia = 'tp' + rid(), ib = 'tp' + rid(), L = []; const b = sock('B', ib), a = sock('A to B 5 a second', ia, w => { let i = 0; setInterval(() => { if (w.readyState !== 1 || i++ > 60) return; w.send(JSON.stringify({ type: 'CANDIDATE', dst: ib, payload: { m: Date.now() } })); }, 200); }); b.on = m => { if (m.type === 'CANDIDATE') { L.push(Date.now() - m.payload.m); R['one way ms'] = L.slice(-20).join(' '); } }; }, 7500);
-  const t0 = performance.now(); setInterval(() => { R.time = ((performance.now() - t0) / 1000).toFixed(0); show(); }, 1000);
+  const o = document.querySelector('#o'), R = {}, show = () => { o.textContent = Object.entries(R).map(([k, v]) => k.padEnd(28) + v).join('\n'); }, hex = u => Array.from(u, v => v.toString(16).padStart(2, '0')).join('');
+  const K = noteKey(), KIND = 25117, topic = 'tw1' + hex(crypto.getRandomValues(new Uint8Array(12))); R.key = K.pub.slice(0, 12);
+  const ev = async (content) => { const e = { pubkey: K.pub, created_at: Math.floor(Date.now() / 1000), kind: KIND, tags: [['t', topic]], content }; const id = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify([0, e.pubkey, e.created_at, e.kind, e.tags, e.content])))); e.id = hex(id); e.sig = await K.sign(id); return e; };
+  const S = [];
+  for (const u of ['wss://relay.damus.io', 'wss://nos.lol', 'wss://relay.primal.net', 'wss://nostr.mom', 'wss://offchain.pub', 'wss://relay.snort.social', 'wss://nostr.oxtr.dev', 'wss://relay.nostr.net', 'wss://nostr-pub.wellorder.net', 'wss://nostr.bitcoiner.social']) {
+    const k = u.slice(6), st = { got: 0, ok: 0, no: 0, lat: [], why: '' }; const put = () => { R[k] = `${st.open || '...'} ok ${st.ok} no ${st.no} got ${st.got} lat ${st.lat.slice(-6).join(' ')} ${st.why}`; show(); }; put();
+    const t = performance.now(), b = new WebSocket(u), a = new WebSocket(u); b.onopen = () => { st.open = `open ${(performance.now() - t) | 0}`; b.send(JSON.stringify(['REQ', 'a1', { kinds: [KIND], '#t': [topic] }])); put(); }; b.onclose = e => { st.why += ' Bclosed ' + e.code; put(); }; a.onclose = e => { st.why += ' Aclosed ' + e.code; put(); };
+    b.onmessage = e => { const m = JSON.parse(e.data); if (m[0] === 'EVENT') { st.got++; st.lat.push(Date.now() - +m[2].content.split('|')[0]); } else if (m[0] === 'CLOSED' || m[0] === 'NOTICE') st.why += ' ' + m.slice(1).join(' ').slice(0, 60); else if (m[0] === 'EOSE') st.open += ' eose'; put(); };
+    a.onmessage = e => { const m = JSON.parse(e.data); if (m[0] === 'OK') { if (m[2]) st.ok++; else { st.no++; st.why = String(m[3]).slice(0, 80); } } else if (m[0] === 'NOTICE') st.why += ' ' + String(m[1]).slice(0, 60); put(); }; S.push({ a, st });
+  }
+  let n = 0; const h = setInterval(async () => { if (++n > 24) { clearInterval(h); R.done = 'yes'; show(); return; } for (const s of S) if (s.a.readyState === 1) s.a.send(JSON.stringify(['EVENT', await ev(Date.now() + '|' + 'x'.repeat(900) + n)])); R.sent = n; show(); }, 1000);
 })();
