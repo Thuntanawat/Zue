@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="th" data-check="1">
+<head>
+<meta charset="utf-8">
+<title>ตรวจการเชื่อมต่อ</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#1a2226">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' wss://broker.emqx.io:8084 wss://broker.hivemq.com:8884 wss://test.mosquitto.org:8081; object-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+body{margin:0;background:#1a2226;color:#fff;font:17px/1.6 "IBM Plex Sans Thai","Noto Sans Thai",Thonburi,"Leelawadee UI",sans-serif}
+main{max-width:34em;margin:0 auto;padding:24px 18px 60px}h1{font-size:25px;line-height:1.3;margin:0 0 4px}p{margin:8px 0;color:#d5dde0}
+dl{display:grid;grid-template-columns:1fr auto;gap:0 14px;margin:18px 0}dt,dd{margin:0;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.16)}dd{text-align:right;font-weight:600;color:#ffd98a}dd.ok{color:#9fe0b4}dd.no{color:#ffc2b3}
+button,a.b{display:block;width:100%;box-sizing:border-box;text-align:center;font:inherit;font-weight:600;border:0;border-radius:12px;min-height:50px;line-height:50px;padding:0 16px;margin-top:12px;background:#ffd98a;color:#1b1608;text-decoration:none;cursor:pointer}a.b{background:rgba(255,255,255,.14);color:#fff}
+#who{margin:14px 0;padding:0;list-style:none}#who li{padding:10px 0;border-bottom:1px solid rgba(255,255,255,.16)}
+</style>
+</head>
+<body><main>
+<h1>ตรวจการเชื่อมต่อของเครื่องนี้</h1>
+<p>เปิดหน้านี้ค้างไว้สักครู่ ถ้าต่อตัวกลางได้อย่างน้อยหนึ่งตัว ก็เข้าห้องและแชตกับเพื่อนได้</p>
+<dl>
+<dt>ภาพ 3 มิติในเบราว์เซอร์นี้</dt><dd id="gl">…</dd>
+<dt>ตัวกลางที่ 1</dt><dd id="l0">กำลังต่อ</dd><dt>ตัวกลางที่ 2</dt><dd id="l1">กำลังต่อ</dd><dt>ตัวกลางที่ 3</dt><dd id="l2">กำลังต่อ</dd>
+<dt>ต่อตรงระหว่างเครื่อง</dt><dd id="rtc">…</dd>
+</dl>
+<button id="go">ทดสอบเจอกันกับอีกเครื่อง</button>
+<p id="say" hidden>เปิดหน้านี้บนอีกเครื่อง แล้วกดปุ่มเดียวกัน ทั้งสองเครื่องจะเห็นกันตรงนี้</p>
+<ul id="who"></ul>
+<a class="b" href="./">ไปหน้าเดินชม</a>
+</main>
+<script src="net.js"></script>
+<script src="check.js"></script>
+</body></html>

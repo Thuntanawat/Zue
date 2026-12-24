@@ -6,7 +6,7 @@
   'use strict';
   const OPEN = 'ห้องรวม', SITE = location.origin + location.pathname.replace(/index\.html$/, ''), BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/'], ICE = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }];
   const MAXP = 24, DIRECT = 12, GONE = 22000, te = new TextEncoder(), td = new TextDecoder(), now = () => performance.now(), later = (f, t) => setTimeout(f, t), wait = t => new Promise(r => setTimeout(r, t)), rnd = n => crypto.getRandomValues(new Uint8Array(n)), hex = u => [...u].map(v => v.toString(16).padStart(2, '0')).join(''), b64 = u => btoa(String.fromCharCode(...u)), unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)), sub = crypto.subtle, fail = (code, m) => Object.assign(Error(m || code), { code }), norm = c => String(c || '').toLowerCase().replace(/\s+/g, ' ').trim().slice(0, 24), glue = (...a) => { const o = new Uint8Array(a.reduce((n, x) => n + x.length, 0)); let p = 0; for (const x of a) { o.set(x, p); p += x.length; } return o; };
-  const log = { in: 0, out: 0, bad: 0, direct: 0 }, DBG = location.search.includes('dbg');
+  const log = { in: 0, out: 0, bad: 0, direct: 0 }, DBG = location.search.includes('dbg') || !!document.documentElement.dataset.check;
 
   /* ---------- the lines: the few packets of MQTT 3.1.1 that are needed ---------- */
   const text = s => { const b = te.encode(s); return [b.length >> 8, b.length & 255, ...b]; };
