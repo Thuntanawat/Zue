@@ -80,6 +80,7 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline
 <div id="nearby" hidden><button></button><button aria-label="ปิด">✕</button></div>
 <div id="side"><div id="bag" role="group" aria-label="ของที่ถืออยู่" hidden></div><div id="act"></div></div>
 <div id="offer" role="dialog" aria-label="มีคนยื่นของให้" hidden><b></b><button id="yes">รับ</button><button id="no">ไม่รับ</button></div>
+<div id="askface" role="dialog" aria-labelledby="askt" hidden><b id="askt">ให้คนในห้องเห็นใบหน้านี้ไหม</b><p>กดให้เห็นเมื่อรูปนี้คือใบหน้าของคุณเอง คนที่อยู่ห้องเดียวกันจะเห็นบนตัวละครของคุณ</p><button id="facey">ให้เห็น</button><button id="facen">ยังไม่ให้เห็น</button></div>
 <form id="talk" aria-label="คุยกับคนอื่น"><button type="button" id="scope" aria-pressed="false" title="ใกล้ๆ คือคนในระยะ 12 เมตร">ใกล้ๆ</button><input id="say" maxlength="160" autocomplete="off" enterkeyhint="send" placeholder="พิมพ์คุยกัน" aria-label="ข้อความ"><button type="button" id="wave" aria-label="โบกมือ"><svg viewBox="0 0 24 24"><path d="M8 13V6.500a1.500 1.500 0 0 1 3 0V11M11 10.500V5a1.500 1.500 0 0 1 3 0v5.500M14 10.700V6.500a1.500 1.500 0 0 1 3 0V14c0 4-2.300 6.500-5.500 6.500-2.700 0-4-1.200-5.200-3.300L4.200 13.600a1.450 1.450 0 0 1 2.500-1.500L8 14"/><path d="M19.500 4.500c.9.9 1.300 1.900 1.300 3.200M3.800 7.500c0-1.200.4-2.200 1.200-3.100"/></svg></button><button type="button" id="clap" aria-label="ปรบมือ"><svg viewBox="0 0 24 24"><path d="M12.500 20.500c3.800 0 6.500-2.700 6.500-6.300V9.800a1.300 1.300 0 0 0-2.600 0v1.500L11.700 6.600a1.300 1.300 0 0 0-1.900 1.900l3.200 3.200-4.300-4.300a1.300 1.300 0 0 0-1.900 1.900l4.300 4.300-3.500-3.500a1.300 1.300 0 0 0-1.900 1.900l4.700 4.700c1.300 1.300 2 2.800 2.100 3.800zM9.500 3V1.800M13.200 3.800l.8-1.100M5.800 4.300l-.9-1"/></svg></button><button id="sendit">ส่ง</button></form>
 <style>
 #folk{position:fixed;inset:0;pointer-events:none;overflow:hidden}
@@ -92,7 +93,7 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline
 #act button{background:rgba(255,255,255,.94);color:#12181b;padding:8px 18px;font-weight:600;box-shadow:0 3px 18px rgba(0,0,0,.3);line-height:1.3}@media(hover:hover){#act button:hover{background:var(--gold);color:#12181b}}#act .give{background:var(--gold)}@media(pointer:fine){#act button:first-child::after{content:"F";margin-left:10px;padding:1px 7px;border:1px solid currentColor;border-radius:6px;font-size:13px;opacity:.7}}#act .put,#act .stop{background:rgba(14,20,24,.72);color:#fff}
 #nearby{position:fixed;left:50%;top:calc(92px + env(safe-area-inset-top));transform:translateX(-50%);display:flex;background:rgba(14,20,24,.8);border-radius:16px;padding:3px;max-width:calc(100vw - 90px)}#nearby[hidden]{display:none}#nearby button{padding:0 14px;overflow-wrap:anywhere;line-height:1.3}#nearby button:first-child{color:var(--gold);font-weight:600}
 #bag{display:flex;gap:4px;background:rgba(14,20,24,.66);border-radius:16px;padding:3px;max-width:100%}#bag[hidden]{display:none}#bag button{padding:0 12px;font-size:14px;line-height:1.2}#bag [aria-pressed=true]{background:#fff;color:#12181b;font-weight:600}
-#offer{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--pane);border-radius:18px;padding:16px 18px;display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(340px,calc(100vw - 40px));text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.4);z-index:30}#offer b{grid-column:1/-1;font-size:18px;font-weight:600;line-height:1.4;overflow-wrap:anywhere}#yes{background:var(--gold);color:#1b1608;font-weight:600}#no{background:rgba(255,255,255,.14)}
+#offer,#askface{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--pane);border-radius:18px;padding:16px 18px;display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(340px,calc(100vw - 40px));text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.4);z-index:30}#askface{z-index:40;background:#24333a;border:1px solid rgba(255,216,138,.55)}#askface[hidden]{display:none}#askface p{grid-column:1/-1;margin:0;font-size:15px;line-height:1.5;color:#d5dde0}#offer b,#askface b{grid-column:1/-1;font-size:18px;font-weight:600;line-height:1.4;overflow-wrap:anywhere}#yes,#facey{background:var(--gold);color:#1b1608;font-weight:600}#no,#facen{background:rgba(255,255,255,.14)}
 #talk{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(520px,calc(100vw - 700px));min-width:340px;display:none;gap:3px;background:rgba(14,20,24,.72);border-radius:16px;padding:3px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);z-index:3}
 .room #talk{display:flex}.room #hint{display:none}
 #talk input{flex:1;background:rgba(255,255,255,.12);border:0;border-radius:12px;color:#fff;font:inherit;padding:0 14px;min-height:44px;outline:none}#talk input:focus{background:#fff;color:#12181b}#talk input::placeholder{color:#c3ced2}#talk input:focus::placeholder{color:#6a767b}
@@ -119,7 +120,7 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline
 <p class="fine">ไม่ต้องสมัครหรือล็อกอิน คนที่ใส่ชื่อห้องเดียวกันหรือสแกน QR ของห้องจะเห็นกันตรงจุดที่แต่ละคนยืนอยู่ ใครรู้ชื่อห้องก็เข้าได้ จึงไม่ควรพิมพ์ข้อมูลลับ ชื่อ ตำแหน่ง แชต และใบหน้าส่งถึงกันสดๆ แบบเข้ารหัส ไม่ถูกเก็บไว้</p></div>
 <div id="inroom" hidden><div class="row head"><b id="rname"></b><button id="leave">ออกจากห้อง</button></div>
 <p id="alone">ยังไม่มีคนอื่นในห้องนี้ ให้เพื่อนสแกน QR เข้ามาได้เลย</p><div id="who"></div>
-<button id="invite" class="wide gold">เชิญเพื่อนด้วย QR</button><button id="tomake2" class="wide">แก้ตัวละคร</button></div>
+<button id="showface" class="wide gold" hidden>ให้คนในห้องเห็นใบหน้าของฉัน</button><button id="invite" class="wide gold">เชิญเพื่อนด้วย QR</button><button id="tomake2" class="wide">แก้ตัวละคร</button></div>
 <button id="self" class="wide" aria-pressed="false">มองจากด้านหลังตัวละคร</button>
 </aside>
 <aside id="qr" class="pane" hidden aria-label="เชิญเพื่อนด้วย QR"><header><h2>เชิญเพื่อนด้วย QR</h2><button class="x">ปิด</button></header>
@@ -128,8 +129,7 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline
 <p id="qrsay"></p><p id="qrwho" role="status"></p>
 <div class="row two"><button id="qrsave" class="gold" hidden>บันทึกหรือส่งรูป</button><button id="qrcopy">คัดลอกลิงก์</button></div>
 <p id="qrmsg" role="status" hidden></p><input id="qrlink" readonly hidden aria-label="ลิงก์คำชวน"><p id="qrhold" class="fine">กดค้างที่รูป QR เพื่อบันทึก</p>
-<div id="qrown" hidden></div>
-<p id="qrguest" class="fine" hidden></p><p class="fine">เพื่อนไม่ต้องมีบัญชีและไม่ต้องล็อกอิน ใครที่มี QR หรือลิงก์นี้เข้าห้องนี้ได้</p></aside>
+<div id="qrown" hidden><a id="qropen"></a></div><p class="fine">เพื่อนไม่ต้องมีบัญชีและไม่ต้องล็อกอิน ใครที่มี QR หรือลิงก์นี้เข้าห้องนี้ได้</p></aside>
 <aside id="dress" class="pane" hidden aria-label="ตัวละครของฉัน"><header><h2>ตัวละครของฉัน</h2><button id="done" class="go">เสร็จแล้ว</button></header>
 <input type="file" id="file" accept="image/jpeg,image/png,image/webp" hidden>
 <div class="row views"><button id="vface">ดูใบหน้า</button><button id="vbody">ดูเต็มตัว</button></div>
@@ -137,35 +137,36 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline
 <label id="agreebox2" class="tick" hidden><input type="checkbox" id="agree2"><span>รูปนี้คือใบหน้าของฉันเอง และยอมให้คนที่เข้าห้องเดียวกันเห็นใบหน้านี้</span></label>
 <p class="fine">ลากบนภาพเพื่อหมุนดูรอบตัว ใช้รูปหน้าตรงของตัวเอง แสงสม่ำเสมอ ไม่มีผมหรือแว่นดำบังหน้า รูปต้นฉบับประมวลผลในเครื่องนี้เท่านั้น เมื่อเข้าห้อง คนในห้องจะได้รับเฉพาะภาพใบหน้าที่ตัดแล้วขนาดเล็ก</p>
 <label for="body">ชุด</label><div class="row step"><button id="bprev" aria-label="ชุดก่อนหน้า">‹</button><select id="body"></select><button id="bnext" aria-label="ชุดถัดไป">›</button></div>
+<label for="style">ทรงผม</label><div class="row step"><button id="sprev" aria-label="ทรงผมก่อนหน้า">‹</button><select id="style"></select><button id="snext" aria-label="ทรงผมถัดไป">›</button></div>
 <div class="pair"><div><label for="cloth">สีเสื้อผ้า</label><select id="cloth"></select></div><div><label for="hair">สีผม</label><select id="hair"></select></div></div>
 <label for="tall">ส่วนสูง <b id="talln"></b></label><input type="range" id="tall" min="145" max="195" step="1">
 <label class="tick"><input type="checkbox" id="keep"><span>จำตัวละครไว้ในเครื่องนี้</span></label>
 <button id="noface" class="wide" hidden>ลบรูปใบหน้า</button></aside>
 <aside id="places" class="pane" hidden aria-label="สถานที่"><header><h2>ไปที่ไหนดี</h2><button class="x">ปิด</button></header><div id="grid"></div></aside>
-<aside id="map" class="pane" hidden aria-label="แผนที่"><header><h2>แผนที่ชั้นล่าง</h2><button class="x">ปิด</button></header><svg role="img" aria-label="ผังอาคาร แตะเพื่อไปที่นั่น"></svg><p>ด้านบนคือฝั่งถนนรัชดาภิเษก แตะตรงไหนก็ได้เพื่อไปที่นั่น</p></aside>
+<aside id="map" class="pane" hidden aria-label="แผนที่"><header><h2>แผนที่ชั้นล่าง</h2><button class="x">ปิด</button></header><div id="mapv" class="row two" role="group" aria-label="เลือกส่วนของแผนที่"></div><svg role="img" aria-label="ผังอาคาร แตะเพื่อไปที่นั่น"></svg><p>ด้านบนคือฝั่งถนนรัชดาภิเษก แตะตรงไหนก็ได้เพื่อไปที่นั่น</p></aside>
 <aside id="floors" class="pane" hidden aria-label="เลือกชั้น"><header><h2>ลิฟต์</h2><button class="x">ปิด</button></header><div class="list"></div></aside>
 <aside id="about" class="pane" hidden aria-label="ที่มาของแบบจำลอง"><header><h2>อะไรจริง อะไรประมาณ</h2><button class="x">ปิด</button></header>
 <div class="txt">
 <p><b>แบบจำลองนี้ทำขึ้นเองเพื่อเดินชมและเจอเพื่อน ไม่ใช่เว็บไซต์ทางการของธนาคารไทยพาณิชย์ บริษัทในกลุ่ม หรือร้านค้าที่มีชื่อในภาพ</b></p>
-<p><b>ทุกภาพในหน้านี้เป็นภาพจำลอง ไม่ใช่ภาพถ่าย</b> สร้างโมเดล 3 มิติขนาดจริงก่อน แล้วใช้ AI ทำพื้นผิวให้เหมือนถ่ายจริงจากกล้องรอบทิศทาง 233 จุด คนและรถเป็นโมเดลที่ขยับได้ ไม่มีตัวตนจริง ยกเว้นคนที่มีป้ายชื่อเหนือหัว ซึ่งเป็นผู้ชมที่เข้าห้องเดียวกันอยู่ตอนนั้น</p>
+<p><b>ทุกภาพในหน้านี้เป็นภาพจำลอง ไม่ใช่ภาพถ่าย</b> สร้างโมเดล 3 มิติขนาดจริงก่อน แล้วใช้ AI ทำพื้นผิวให้เหมือนถ่ายจริงจากกล้องรอบทิศทาง 246 จุด คนและรถเป็นโมเดลที่ขยับได้ ไม่มีตัวตนจริง ยกเว้นคนที่มีป้ายชื่อเหนือหัว ซึ่งเป็นผู้ชมที่เข้าห้องเดียวกันอยู่ตอนนั้น</p>
 <h3>เจอกัน คุยกัน และยื่นของให้กัน</h3>
 <p>กดปุ่ม “เจอกัน” เพื่อแต่งตัวละครและเข้าห้อง กด “เชิญ” เพื่อแสดง QR ให้เพื่อนสแกนเข้ามายืนตรงหน้าคุณ หรือปัก QR ไว้ที่จุดจริงในอาคาร ให้คนที่สแกนเข้ามายืนที่จุดเดียวกันในแบบจำลอง ของบนเคาน์เตอร์ โต๊ะ และม้านั่งหยิบได้เมื่อเข้าไปใกล้ ถือได้ 3 ชิ้น วางบนโต๊ะได้โดยแตะตรงที่จะวาง และยื่นให้คนที่ยืนห่างไม่เกิน 3 เมตร บนคอมพิวเตอร์กด F เพื่อหยิบหรือยื่น กด Enter เพื่อพิมพ์คุย กด V เพื่อมองจากด้านหลัง</p>
 <p>รูปต้นฉบับอยู่ในเครื่องของคุณเท่านั้น คนในห้องได้รับเฉพาะภาพใบหน้าที่ตัดแล้ว ขนาด 256 จุด ระหว่างที่อยู่ในห้องด้วยกัน ชื่อ ตำแหน่ง แชต และของที่ถือเข้ารหัสด้วยกุญแจที่สร้างจากชื่อห้อง แล้วส่งผ่านตัวกลางรับส่งข้อความสาธารณะ (EMQX, HiveMQ, Mosquitto และรีเลย์เปิดของเครือข่าย Nostr) ในห้องที่ตั้งชื่อเอง เครื่องของแต่ละคนจะต่อถึงกันโดยตรงเมื่อทำได้ เครื่องในห้องเดียวกันจึงรู้หมายเลขอินเทอร์เน็ตของกันและกัน หน้านี้ไม่เก็บข้อมูลไว้ที่ไหน เมื่อทุกคนออกจากห้อง ของจะกลับที่เดิม ตำแหน่งที่เห็นคือตำแหน่งในแบบจำลอง ไม่ใช่ตำแหน่งจริงของคุณ</p>
-<h3>วัดจากแผนที่และภาพถ่ายทางอากาศ</h3>
-<p>ตำแหน่ง ขนาด และจำนวนชั้นของอาคารสำนักงานใหญ่ 37 และ 24 ชั้น East 21 และ 5 ชั้น West 21 และ 12 ชั้น ลานน้ำพุ กันสาด ทางรถ ลานต้นโพธิ์ และตำแหน่งแท่นพระบรมราชานุสาวรีย์</p>
+<h3>วัดจากแผนที่ ภาพถ่าย และป้ายผังอาคาร</h3>
+<p>ตำแหน่ง ขนาด และจำนวนชั้นของอาคารสำนักงานใหญ่ 37 และ 24 ชั้น East 21 และ 5 ชั้น West 21 และ 12 ชั้น ลานน้ำพุ กันสาด ทางรถ ทางลงที่จอดรถ แนวเสาหินหน้าตึก และแท่นพระบรมราชานุสาวรีย์</p>
+<p>ต้นโพธิ์กว้างประมาณ 27 เมตร สูงประมาณ 22 เมตร คำนวณจากภาพถ่ายสองมุมและภาพทางอากาศ โถงบันไดเลื่อนและผังชั้นล่างสำนักงานใหญ่ ผังทางเดินและเลขยูนิตร้านชั้นล่างตึก West วัดจากภาพถ่ายและป้ายผังอาคารที่ผู้จัดทำถ่ายเอง</p>
 <h3>ทำตามข้อมูลและภาพที่เผยแพร่</h3>
-<p>พระบรมราชานุสาวรีย์และพื้นลาน หน้าตาล็อบบี้ โรงอาหาร พิพิธภัณฑ์ พื้นหินขัด ฝ้าหลืบไฟ และเสาสเตนเลสของโถงร้านค้าตึก West ชื่อร้านและร้านที่อยู่ติดกันตามรีวิวและรายชื่อสาธารณะ ที่ตั้ง AutoX ชั้น 6 อาคาร West Tower A ตามข้อมูลที่บริษัทเผยแพร่</p>
+<p>พระบรมราชานุสาวรีย์และพื้นลาน พื้นหินขัด ฝ้าหลืบไฟ และเสาสเตนเลสของโถงร้านค้าตึก West ชื่อร้านตึก East ตามรายชื่อสาธารณะ ที่ตั้ง AutoX ชั้น 6 อาคาร West Tower A ตามข้อมูลที่บริษัทเผยแพร่</p>
 <h3>ยังเป็นการสมมติ</h3>
-<p>ผังภายในทุกอาคาร ลำดับและขนาดร้าน ชั้นสำนักงานใช้ผังมาตรฐานแบบเดียวกันต่ออาคาร ตำแหน่งหอประชุมกับโรงอาหาร และหน้าตาอาคาร Career@SCB ร้านบางร้านอาจย้ายหรือปิดแล้ว ป้ายเป็นตัวอักษรธรรมดา ไม่ใช่โลโก้จริง</p>
+<p>หน้าตาภายในร้านทุกร้าน ผังร้านตึก East โถงกลมใต้ชั้นลอยและด้านในสาขาธนาคาร ชั้นสำนักงานใช้ผังมาตรฐานแบบเดียวกันต่ออาคาร ตำแหน่งหอประชุมกับโรงอาหาร และหน้าตาอาคาร Career@SCB ร้านบางร้านอาจย้ายหรือปิดแล้ว ป้ายเป็นตัวอักษรธรรมดา ไม่ใช่โลโก้จริง</p>
 <p><b>AutoX ชั้น 6</b> ทราบเพียงที่ตั้ง ยังไม่มีภาพยืนยันว่าภายในหน้าตาเป็นอย่างไร จึงใช้ผังและการตกแต่งเดียวกับชั้นอื่นของ West 12 ชั้น และมีป้ายชื่อเป็นตัวอักษรธรรมดา</p>
 <p>SCB Sky Space แหล่งข้อมูลบอกเพียงว่าอยู่ชั้น 22 การวางไว้ในอาคาร 24 ชั้นจึงเป็นการสมมติ</p>
-<p>พระบรมราชานุสาวรีย์รัชกาลที่ 5 และพระอนุสาวรีย์พระเจ้าบรมวงศ์เธอ กรมหมื่นมหิศรราชหฤทัย เป็นภาพจำลองเพื่อบอกตำแหน่งและท่าทาง ไม่ใช่พระพักตร์หรือแบบประติมากรรมจริง หน้านี้ไม่แสดงตราครุฑ พระบรมฉายาลักษณ์ และตราธนาคาร</p>
+<p>พระบรมราชานุสาวรีย์รัชกาลที่ 5 และพระอนุสาวรีย์พระเจ้าบรมวงศ์เธอ กรมหมื่นมหิศรราชหฤทัย เป็นภาพจำลองเพื่อบอกตำแหน่งและท่าทาง ไม่ใช่พระพักตร์หรือแบบประติมากรรมจริง หน้านี้ไม่แสดงตราครุฑ พระบรมฉายาลักษณ์ และตราธนาคาร กรอบทองเหนือบันไดเลื่อนจึงเว้นว่างไว้</p>
 <h3>แหล่งข้อมูลและสิทธิ์การใช้</h3>
-<p>ผังอาคาร © ผู้ร่วมสร้าง OpenStreetMap (ODbL) ภาพทางอากาศที่ใช้วัดตำแหน่ง Esri World Imagery ภาพอ้างอิงจาก Wikimedia Commons (CC BY-SA) ข่าวประชาชาติธุรกิจ The Standard และ Marketeer เว็บไซต์ AutoX และ SCB Careers</p>
+<p>ผังอาคาร © ผู้ร่วมสร้าง OpenStreetMap (ODbL) ภาพทางอากาศที่ใช้วัดตำแหน่ง Esri World Imagery ภาพถ่ายและป้ายผังอาคารที่ผู้จัดทำถ่ายเอง ภาพอ้างอิงจาก Wikimedia Commons (CC BY-SA) ข่าวประชาชาติธุรกิจ The Standard และ Marketeer เว็บไซต์ AutoX และ SCB Careers</p>
 <p>การหาใบหน้าในรูปใช้ MediaPipe BlazeFace และ Face Mesh ของ Google (Apache 2.0) ที่แปลงไฟล์โดยโครงการ Human (MIT) โมเดลคนจาก Microsoft Rocketbox (MIT) โมเดลรถโดย Nathan Koenig, Open Source Robotics Foundation (CC BY 3.0) ปรับสีและย่อขนาดไฟล์</p>
-<button id="still" aria-pressed="false">หยุดคนและรถไว้กับที่</button>
 <p><a href="LICENSES.txt">สัญญาอนุญาตของชิ้นส่วนที่ใช้</a></p>
-<button id="simgo" hidden>เปิดโหมดจำลองแสงแดดและฟิสิกส์ (โมเดลรุ่นแรก)</button>
+<button id="still" aria-pressed="false">หยุดคนและรถไว้กับที่</button>
 </div></aside>
 <style>
 .pane{position:fixed;z-index:5;right:calc(12px + env(safe-area-inset-right));top:calc(72px + env(safe-area-inset-top));bottom:calc(14px + env(safe-area-inset-bottom));width:min(560px,calc(100vw - 24px));background:var(--pane);border-radius:18px;overflow:auto;padding:4px 18px 20px;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
@@ -179,10 +180,9 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline
 .cards span{padding:8px 10px 10px;font-size:15px;line-height:1.35}
 #map svg{width:100%;height:auto;display:block;border-radius:12px;background:#dfe5df}
 #map .site{fill:#f2efe8}#map .road{fill:#c3c9cc}#map .pod{fill:#ddd3c4}#map .bld{fill:#7fa9ab}#map .hq{fill:#4c8387}#map .water{fill:#9fd0c6}#map .green{fill:#a9c78e}#map .mon{fill:#93463a}
-#map svg{cursor:pointer}#map .me{fill:#d33d2c;stroke:#fff;stroke-width:1.500;pointer-events:none}
+#mapv{flex-wrap:wrap;margin-bottom:10px}#mapv button{flex:1 1 auto;min-height:44px;padding:0 14px}#map .plz{fill:#f0e9dc}#map .hall,#map .hall2,#map .cor{fill:#fbf8f1}#map .tree{fill:#6d9a55;fill-opacity:.82}#map .wing{fill:#f0ebe0}#map .porch{fill:#e6e0d4}#map .room{fill:#e2d2e6}#map .esc{fill:#59626a}#map .desk{fill:#7d7364}#map .ramp{fill:#aeb4b8}#map .wall{fill:#b39b74}#map .gold{fill:#c9973a}#map .lift{fill:#3d7699}#map .atm{fill:#6f479c}#map .pod2{fill:#ddd3c4}#map .un{fill:#fbe3c0}#map .us{fill:#cfd1ca}#map .uc{fill:#e4e0d8}#map .walk{fill:#ece6da}#map .un,#map .us,#map .uc,#map .wing,#map .hall2,#map .room,#map .porch,#map .esc{stroke:#8b8577;stroke-width:.25}#map svg{cursor:pointer}#map .me{fill:#d33d2c;stroke:#fff;stroke-width:1.500;pointer-events:none}
 #map text{font:600 8.500px "IBM Plex Sans Thai",sans-serif;fill:#26343a;text-anchor:middle;paint-order:stroke;stroke:rgba(255,255,255,.75);stroke-width:2px;pointer-events:none}
-#simgo,#still{background:rgba(255,255,255,.12);padding:0 16px;margin-top:10px;width:100%}#simgo:hover,#still:hover,#still[aria-pressed=true]{background:#fff;color:#12181b}
-#sim{position:fixed;inset:0;z-index:9;background:#0a3036}#sim iframe{width:100%;height:100%;border:0;display:block}#simx{position:absolute;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);background:#fff;color:#12181b;padding:0 18px;font-weight:600}
+#still{background:rgba(255,255,255,.12);padding:0 16px;margin-top:10px;width:100%}#still:hover,#still[aria-pressed=true]{background:#fff;color:#12181b}
 #floors .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin-top:6px}#floors .list button{display:flex;align-items:center;gap:12px;text-align:start;padding:6px 14px;background:rgba(255,255,255,.07);min-height:50px}#floors .list button:hover{background:rgba(255,255,255,.17)}#floors .list b{font-size:21px;font-weight:600;min-width:28px}#floors .list span{font-size:14.5px;line-height:1.3;color:#d5dde0}#floors .list .known span{color:var(--gold);font-weight:600}#floors .list [aria-current]{background:#fff;color:#12181b}#floors .list [aria-current] span{color:#3c4a50}
 #grid section h3{margin:16px 0 8px}
 @media(max-width:600px){#floors .list{grid-template-columns:1fr 1fr}#floors .list button{padding:6px 10px;gap:8px}.pane{left:12px;right:12px;width:auto;top:calc(20vh)}}
@@ -195,7 +195,7 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline
 #called{background:rgba(255,217,138,.15);border-radius:14px;padding:12px 16px;margin-top:8px}#called[hidden]{display:none}#called b{display:block;font-size:20px;font-weight:600;color:var(--gold);line-height:1.35;overflow-wrap:anywhere}#called p{margin:2px 0 0;overflow-wrap:anywhere}
 .called label[for=code],.called #code,.called #roomsh,.called #rooms,.called #openroom{display:none!important}.called #enter{flex:1;min-height:52px;font-size:18px}.called .row{margin-top:14px}#other{display:none}.called #other{display:block}.solo #other{display:none}
 .gold{background:var(--gold)!important;color:#1b1608!important;font-weight:600!important}.gold:hover{background:#fff!important}
-#qr{width:min(430px,calc(100vw - 24px))}#qr figure{margin:12px 0 0;background:#fff;color:#12181b;border-radius:16px;padding-bottom:12px;text-align:center;overflow:hidden}#qrpic{display:block;width:min(100%,46vh,340px);height:auto;margin:0 auto;-webkit-user-select:auto;user-select:auto;-webkit-touch-callout:default}#qr figcaption{padding:0 14px;line-height:1.35}#qr figcaption b{display:block;font-size:20px;font-weight:600;overflow-wrap:anywhere}#qr figcaption span{font-size:15px;color:#46545a}#qr ol{margin:6px 0;padding-left:22px;color:#e6ecee}#qr li{margin:5px 0}#qrwho{color:var(--gold)!important;font-weight:600}#qrwho:empty{display:none}#qrlink{width:100%;min-height:46px;border-radius:12px;border:1px solid var(--line);background:#fff;color:#12181b;font:inherit;font-size:14px;padding:0 12px;-webkit-user-select:auto;user-select:auto}
+#qr{width:min(430px,calc(100vw - 24px))}#qropen{display:flex;align-items:center;justify-content:center;min-height:48px;margin-top:10px;padding:0 16px;border-radius:14px;text-decoration:none}#qr figure{margin:12px 0 0;background:#fff;color:#12181b;border-radius:16px;padding-bottom:12px;text-align:center;overflow:hidden}#qrpic{display:block;width:min(100%,46vh,340px);height:auto;margin:0 auto;-webkit-user-select:auto;user-select:auto;-webkit-touch-callout:default}#qr figcaption{padding:0 14px;line-height:1.35}#qr figcaption b{display:block;font-size:20px;font-weight:600;overflow-wrap:anywhere}#qr figcaption span{font-size:15px;color:#46545a}#qr ol{margin:6px 0;padding-left:22px;color:#e6ecee}#qr li{margin:5px 0}#qrwho{color:var(--gold)!important;font-weight:600}#qrwho:empty{display:none}#qrlink{width:100%;min-height:46px;border-radius:12px;border:1px solid var(--line);background:#fff;color:#12181b;font:inherit;font-size:14px;padding:0 12px;-webkit-user-select:auto;user-select:auto}
 .two{margin-top:10px}.two button{flex:1;background:rgba(255,255,255,.13);padding:0 8px}.two button:hover,.two button[aria-pressed=true]{background:#fff;color:#12181b;font-weight:600}
 @media(max-width:600px){#qr{top:calc(14px + env(safe-area-inset-top))}}
 .fine{font-size:14px!important;color:#c2ccd0!important;line-height:1.5}.bad{color:#ffc2b3!important}
@@ -207,10 +207,9 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline
 #map .pal circle{fill:#1d6fb8;stroke:#fff;stroke-width:1.500}#map .pal text{font-size:9px}#map .pal{pointer-events:none}
 @media(max-width:760px){#dress{top:46vh;left:0;right:0;bottom:0;width:auto;border-radius:20px 20px 0 0}}
 </style>
-<div id="sim" hidden><iframe title="โหมดจำลองแสงแดดและฟิสิกส์" allow="fullscreen"></iframe><button id="simx">กลับไปโหมดภาพเหมือนจริง</button></div>
 <div id="load"><p>กำลังโหลดภาพ<small>แบบจำลองที่ทำขึ้นเอง ไม่ใช่เว็บไซต์ของธนาคาร</small></p></div>
 <div id="fail" hidden><p>เครื่องนี้เปิดภาพรอบทิศทางไม่ได้ ลองเปิดด้วย Chrome, Edge หรือ Safari รุ่นใหม่ แล้วโหลดหน้านี้อีกครั้ง</p></div>
-<script src="v/a44c7564/net.js"></script>
-<script type="module" src="v/a44c7564/free.js"></script>
+<script src="v/de5561d6/net.js"></script>
+<script type="module" src="v/de5561d6/free.js"></script>
 </body>
 </html>
