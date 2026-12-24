@@ -15,7 +15,7 @@
   /* ---------- the lines ---------- */
   const L = [], CON = new Set(); let live = false, waiting = []; const mask = () => L.reduce((m, l) => m | (l.up ? 1 << l.i : 0), 0), up1 = async t => { if (live) return true; await Promise.race([new Promise(r => waiting.push(r)), wait(t)]); return live; };
   function lines() { const u = L.some(l => l.up); if (u !== live) { live = u; if (u) { waiting.forEach(f => f()); waiting = []; } for (const f of CON) try { f(u); } catch { } } if (u && R) R.hello(0); }
-  const heard = (topic, body) => { if (body.length < 24000) for (const r of BUS.values()) if (r.id && topic.startsWith(r.id)) r.hear(body); };
+  const heard = (topic, body, i) => { if (body.length < 24000) for (const r of BUS.values()) if (r.id && topic.startsWith(r.id)) r.hear(body, i, topic.endsWith('/u')); };
 
   /* the few packets of MQTT 3.1.1 that are needed */
   const text = s => { const b = te.encode(s); return [b.length >> 8, b.length & 255, ...b]; };
@@ -34,7 +34,7 @@
     deaf(t) { if (!this.T.delete(t) || !this.up) return; this.pid = this.pid % 65000 + 1; this.put(packet(0xA2, [this.pid >> 8, this.pid & 255, ...text(t)])); }
     say(t, body) { return this.up && this.put(packet(0x30, text(t), body)); }
     take(u) { const b = this.buf.length ? glue(this.buf, u) : u; let p = 0; while (b.length - p >= 2) { let n = 0, m = 1, k = p + 1, d = 128; while (d & 128 && k < b.length && m < 3e8) { d = b[k++]; n += (d & 127) * m; m *= 128; } if (d & 128 || b.length < k + n) break; this.got(b[p], b.subarray(k, k + n)); p = k + n; } this.buf = b.slice(p); if (this.buf.length > 200000) this.w.close(); }
-    got(h, b) { const t = h >> 4; if (t === 2) { if (b[1] === 0) this.ready(); else this.w.close(); } else if (t === 3 && b.length > 2) { const n = b[0] << 8 | b[1]; heard(td.decode(b.subarray(2, 2 + n)), b.slice(2 + n + (h >> 1 & 3 ? 2 : 0))); } }
+    got(h, b) { const t = h >> 4; if (t === 2) { if (b[1] === 0) this.ready(); else this.w.close(); } else if (t === 3 && b.length > 2) { const n = b[0] << 8 | b[1]; heard(td.decode(b.subarray(2, 2 + n)), b.slice(2 + n + (h >> 1 & 3 ? 2 : 0)), this.i); } }
   }
 
   /* open relays of the Nostr network: short-lived notes that are passed on and not kept, signed with a key made for this visit */
@@ -46,7 +46,7 @@
     open() {
       let w; try { w = new WebSocket(this.url); } catch { return; } this.w = w; const late = later(() => w.close(), 12000);
       w.onopen = () => { clearTimeout(late); this.up = true; this.no = 0; for (const t of this.T) this.ask(t); lines(); };
-      w.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch { return; } if (m[0] === 'EVENT' && m[2]?.kind === KIND && m[2].pubkey !== NK.pub && typeof m[2].content === 'string' && m[2].content.length < 32000) { const t = m[2].tags?.find?.(q => q[0] === 't')?.[1]; if (/^[0-9a-f]{32}[hu]$/.test(t || '')) try { heard(untag(t), unb64(m[2].content)); } catch { } } else if (m[0] === 'OK') { if (m[2]) { this.no = 0; this.tries = 0; } else if (++this.no > 2) { this.tries = Math.max(this.tries, 7); w.close(); } } };
+      w.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch { return; } if (m[0] === 'EVENT' && m[2]?.kind === KIND && m[2].pubkey !== NK.pub && typeof m[2].content === 'string' && m[2].content.length < 32000) { const t = m[2].tags?.find?.(q => q[0] === 't')?.[1]; if (/^[0-9a-f]{32}[hu]$/.test(t || '')) try { heard(untag(t), unb64(m[2].content), this.i); } catch { } } else if (m[0] === 'OK') { if (m[2]) { this.no = 0; this.tries = 0; } else if (++this.no > 2) { this.tries = Math.max(this.tries, 7); w.close(); } } };
       w.onclose = () => { clearTimeout(late); if (this.w !== w) return; const was = this.up; this.up = false; if (was) lines(); later(() => this.open(), Math.min(60000, 1200 * 1.8 ** this.tries++) * (.7 + Math.random() * .6)); };
     }
     put(s) { if (this.w?.readyState === 1 && this.w.bufferedAmount < 200000) try { this.w.send(s); return true; } catch { } return false; }
@@ -72,29 +72,37 @@
   const BUS = new Map(), STR = new Map(); let R = null, watched = ''; // BUS: rooms one listens to; R: the one one is in; STR: keys of people met on this visit
   const KEYS = new Set('s l n k j p c e g x i t h z'.split(' ')), okay = p => { if (!p || typeof p !== 'object' || Array.isArray(p)) return null; const o = {}; let n = 0; for (const k in p) if (KEYS.has(k)) { o[k] = p[k]; n += JSON.stringify(p[k] ?? null).length; } return n < 6000 ? o : null; }, piece = b => Array.isArray(b) && b.length === 4 && JSON.stringify(b).length < 1300 ? b : null, low = m => m & -m, at = b => L.find(l => 1 << l.i === b);
   class Bus {
-    constructor(code) { this.code = code; this.P = new Map(); this.Q = Promise.resolve(); this.id = ''; this.key = null; this.n = 0; this.open = code === norm(OPEN); this.made = this.make(); BUS.set(code, this); }
+    constructor(code) { this.code = code; this.P = new Map(); this.had = new Map(); this.Q = Promise.resolve(); this.id = ''; this.key = null; this.n = 0; this.open = code === norm(OPEN); this.made = this.make(); BUS.set(code, this); }
     async make() { await born; const k = await sub.importKey('raw', te.encode(this.code), 'PBKDF2', false, ['deriveBits']), b = new Uint8Array(await sub.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: te.encode('twin-walk/1'), iterations: 150000 }, k, 384)); this.key = await sub.importKey('raw', b.subarray(0, 32), 'AES-GCM', false, ['encrypt', 'decrypt']); if (BUS.get(this.code) !== this) return; this.id = 'tw1/' + hex(b.subarray(32)); this.tune(); }
     join(l) { l.listen(this.id + '/h'); this === R ? l.listen(this.id + '/u') : l.deaf(this.id + '/u'); }      // places and words only for those who are in the room
     tune() { if (this.id) for (const l of L) this.join(l); }
     async seal(m) { m.f = id; m.n = ++seq; const j = te.encode(JSON.stringify(m)), s = new Uint8Array(await sub.sign(SIG, K.privateKey, glue(te.encode(this.id), j))), iv = rnd(12); return glue(iv, new Uint8Array(await sub.encrypt({ name: 'AES-GCM', iv }, this.key, glue(s, j)))); }
     // to: the lines to use (bits). Default all that are up.
-    async send(m, to = 127) { if (!this.key) return; to &= mask(); if (!to) return; const u = await this.seal(m), t = this.id + (m.k === 'u' ? '/u' : '/h'); for (const l of L) if (to & 1 << l.i && l.i < 3 && l.say(t, u)) log.out++; if (to & SLOW) { const e = await note(t, u); for (const l of L) if (to & 1 << l.i && l.i > 2 && l.put(e)) log.out++; } }
-    reach(fast) { let to = 0; for (const p of this.P.values()) if (!p.d) { const c = mask() & p.m; if (c & FAST) { if (fast) to |= low(c & FAST); } else if (!fast && c & SLOW) { const s = [3, 4, 5, 6].filter(i => c & 1 << i); to |= 1 << s[turn % s.length]; } } return to; }      // for those without a direct line: one common line each, the relays take turns
-    hear(u) { if (this.n > 400) return; this.n++; this.Q = this.Q.then(() => this.read(u)).catch(() => { log.bad++; }).finally(() => { this.n--; }); }
-    async read(u) {
+    async send(m, to = 127, inside = m.k === 'u') { if (!this.key) return; to &= mask(); if (!to) return; const u = await this.seal(m), t = this.id + (inside ? '/u' : '/h'); for (const l of L) if (to & 1 << l.i && l.i < 3 && l.say(t, u)) log.out++; if (to & SLOW) { const e = await note(t, u); for (const l of L) if (to & 1 << l.i && l.i > 2 && l.put(e)) log.out++; } }
+    // the lines for those without a direct one. Every parcel goes over two brokers at once, over all of them until the other side has told on which ones it hears us; the relays take turns and serve those whom no broker reaches
+    reach(fast) { let to = 0; for (const p of this.P.values()) if (!p.d) { const c = mask() & p.m, F = c & FAST, g = F & (p.w ?? 0), g1 = low(g), deaf = !g && now() - p.born > 12000 && (p.w !== undefined || !(this.ears(p) & FAST)); if (fast) to |= g ? g1 | low(g & ~g1) : F; else if (!F || deaf) { const s = [3, 4, 5, 6].filter(i => c & 1 << i); if (s.length) to |= 1 << s[turn % s.length]; } } return to; }
+    ears(p) { let m = 0; p.on.forEach((t, i) => { if (now() - t < 17000) m |= 1 << i; }); return m; }      // the lines on which this person was heard lately
+    hear(u, i, inside) { // the same parcel comes over several lines: it is opened once
+      const q = String.fromCharCode(...u.subarray(0, 12)); let e = this.had.get(q); if (e) { if (inside) { e.l |= 1 << i; if (e.p) e.p.on[i] = now(); } return; } e = { l: inside ? 1 << i : 0, p: null }; this.had.set(q, e); if (this.had.size > 800) this.had.delete(this.had.keys().next().value);
+      if (this.n > 400) return; this.n++; this.Q = this.Q.then(() => this.read(u, e)).catch(() => { log.bad++; }).finally(() => { this.n--; });
+    }
+    async read(u, e) {
       const c = new Uint8Array(await sub.decrypt({ name: 'AES-GCM', iv: u.subarray(0, 12) }, this.key, u.subarray(12))), j = c.subarray(64), m = JSON.parse(td.decode(j)); if (m.f === id || typeof m.f !== 'string' || !/^[0-9a-f]{20}$/.test(m.f)) return; const p = this.P.get(m.f); let key = p?.key || STR.get(m.f);
       if (!key) { if (typeof m.q !== 'string') { this.poke(); return; } const q = unb64(m.q); if (q.length !== 65 || await print(q) !== m.f) return; key = await sub.importKey('raw', q, EC, false, ['verify']); STR.set(m.f, key); if (STR.size > 300) STR.delete(STR.keys().next().value); }
-      if (!await sub.verify(SIG, key, c.subarray(0, 64), glue(te.encode(this.id), j))) throw Error('sign'); log.in++; this.act(m, key, false);
+      if (!await sub.verify(SIG, key, c.subarray(0, 64), glue(te.encode(this.id), j))) throw Error('sign'); log.in++; this.act(m, key, false); const o = this.P.get(m.f); if (o) { e.p = o; for (let i = 0; i < 7; i++) if (e.l & 1 << i) o.on[i] = now(); }
     }
     poke() { if (this.pt) return; this.pt = later(() => { this.pt = 0; this.asked = now(); this.send({ k: 'q', q: b64(pub) }); }, 200 + Math.random() * 400); }      // somebody unknown speaks, or one looks in from outside: ask everybody to say who they are
     act(m, key, d) {
       let p = this.P.get(m.f); if (m.k === 'q') { if (this === R && !(this.qs?.f === m.f && this.qs.n === m.n)) { this.qs = m; this.hello(60 + Math.random() * 300); } return; }
       if (m.k === 'b') { if (p) this.drop(p); return; }
-      if (m.k === 'h') { const q = okay(m.p); if (!q) return; q.s = this.code; if (!p) { if (this.P.size >= MAXP + 6) return; p = { id: m.f, key, last: 0, st: {}, m: 127, fail: 0, sig: new Set() }; this.P.set(m.f, p); if (this === R && !m.r) this.hello(40 + Math.random() * 200); } p.seen = now(); if (Number.isInteger(m.m)) p.m = m.m & 127; if (m.n > p.last) { p.last = m.n; const s = JSON.stringify(q); if (s !== p.js) { p.js = s; p.st = q; show(p.id, { ...q }); } } if (this === R) this.call(p); return; }
-      if (!p) { this.poke(); return; } p.seen = now(); if (m.k === 'u') { if (!d && p.d) return; if (m.n <= p.last) return; p.last = m.n; const q = okay(m.u || {}); if (q) { let any = false; for (const k in q) { if (k === 's') continue; any = true; if (q[k] === null) delete p.st[k]; else p.st[k] = q[k]; } if (any) { p.js = ''; show(p.id, { ...p.st }); } } if (Array.isArray(m.b)) for (const b of m.b.slice(0, 40)) if (piece(b)) { if (dirty.updated.has(p.id) || dirty.joined.has(p.id)) spread(); show(p.id, { ...p.st, b }); } return; }
+      if (m.k === 'h') { const q = okay(m.p); if (!q) return; q.s = this.code; const fresh = !p; if (fresh) { if (this.P.size >= MAXP + 6) return; p = { id: m.f, key, st: {}, kn: {}, on: Array(7).fill(-1e9), m: 127, fail: 0, sig: new Set(), born: now() }; this.P.set(m.f, p); if (this === R && !m.r) this.hello(40 + Math.random() * 200); } p.seen = now(); if (Number.isInteger(m.m)) p.m = m.m & 127; const w = m.w?.[id.slice(0, 8)]; if (Number.isInteger(w)) p.w = w & 127; if (this.merge(p, m.n, q, true) || fresh) show(p.id, { ...p.st }); if (this === R) this.call(p); return; }
+      if (!p) { this.poke(); return; } p.seen = now(); if (m.k === 'u') { const q = okay(m.u || {}); if (q && this.merge(p, m.n, q, false)) show(p.id, { ...p.st }); if (Array.isArray(m.b)) for (const b of m.b.slice(0, 40)) if (piece(b)) { if (dirty.updated.has(p.id) || dirty.joined.has(p.id)) spread(); show(p.id, { ...p.st, b }); } return; }
       if ((m.k === 's' || m.k === 'c') && m.to === id && this === R && !p.sig.has(m.n)) { p.sig.add(m.n); this.signal(p, m).catch(() => { }); }
     }
-    card(r) { return { k: 'h', q: b64(pub), m: mask(), p: { ...me, s: this.code }, r }; }      // who one is and everything one shows
+    merge(p, n, q, whole) { // whatever way and in whatever order the parcels come: the newest value of every key wins
+      let any = false; const N = p.kn, st = p.st; for (const k in q) { if ((k === 's' && !whole) || (N[k] || 0) >= n) continue; N[k] = n; if (q[k] === null) { if (k in st) { delete st[k]; any = true; } } else if (!whole || JSON.stringify(q[k]) !== JSON.stringify(st[k])) { st[k] = q[k]; any = true; } } if (whole) for (const k in st) if (!(k in q) && (N[k] || 0) < n) { delete st[k]; N[k] = n; any = true; } return any;
+    }
+    card(r) { const w = {}; if (this === R) for (const p of this.P.values()) if (!p.d) w[p.id.slice(0, 8)] = this.ears(p); return { k: 'h', q: b64(pub), m: mask(), p: { ...me, s: this.code }, r, w }; }      // who one is and everything one shows
     hello(t) { if (this.ht) return; this.ht = later(() => { this.ht = 0; if (this !== R) return; this.at = now(); this.send(this.card()); }, t); }
     drop(p) { if (this.P.get(p.id) !== p) return; this.P.delete(p.id); this.cut(p); hide(p.id); }
     cut(p) { p.d = false; const c = p.pc; p.pc = p.dc = null; if (c) try { c.close(); } catch { } }
@@ -105,8 +113,8 @@
     call(p) { if (this.open || p.pc || p.d || id > p.id || p.fail > 3 || now() < (p.again || 0) || !window.RTCPeerConnection || [...this.P.values()].filter(q => q.pc).length >= DIRECT) return; const c = this.wire(p); (async () => { await c.setLocalDescription(await c.createOffer()); await this.gather(c); if (p.pc !== c) return; await this.send(this.card(1)); if (p.pc === c) this.send({ k: 's', to: p.id, d: { type: c.localDescription.type, sdp: c.localDescription.sdp } }); })().catch(() => this.cut(p)); }
     gather(c) { return Promise.race([wait(1300), new Promise(r => { if (c.iceGatheringState === 'complete') r(); c.addEventListener('icegatheringstatechange', () => { if (c.iceGatheringState === 'complete') r(); }); })]).then(() => { c.told = true; }); }
     wire(p) {
-      this.cut(p); const c = p.pc = new RTCPeerConnection({ iceServers: ICE }), d = p.dc = c.createDataChannel('w', { negotiated: true, id: 1 }), bad = () => { if (p.pc !== c) return; const was = p.d; this.cut(p); p.fail++; p.again = now() + 9000 * p.fail; if (was) { p.seen = Math.min(p.seen, now() - GONE + 8000); this.hello(0); } }; c.onicecandidate = e => { if (e.candidate && c.told && p.pc === c) this.send({ k: 'c', to: p.id, c: e.candidate.toJSON() }); }; c.onconnectionstatechange = () => { if (c.connectionState === 'failed' || c.connectionState === 'closed') bad(); }; later(() => { if (p.pc === c && !p.d) bad(); }, 16000);
-      d.onopen = () => { if (p.pc !== c) return; p.d = true; p.fail = 0; log.direct++; p.seen = now(); this.tell(p, this.card(1)); }; d.onclose = bad; d.onmessage = e => { if (p.pc !== c || typeof e.data !== 'string' || e.data.length > 90000) return; try { const m = JSON.parse(e.data); m.f = p.id; if ('hubab'.includes(m.k)) { log.in++; if (m.k === 'a') p.seen = now(); else this.act(m, p.key, true); } } catch { log.bad++; } }; return c;
+      this.cut(p); const c = p.pc = new RTCPeerConnection({ iceServers: ICE }), d = p.dc = c.createDataChannel('w', { negotiated: true, id: 1 }), bad = () => { if (p.pc !== c) return; const was = p.d; this.cut(p); p.fail++; p.again = now() + 9000 * p.fail; if (was) { p.seen = Math.min(p.seen, now() - GONE + 8000); this.hello(0); } }; c.onicecandidate = e => { if (e.candidate && c.told && p.pc === c) this.send({ k: 'c', to: p.id, c: e.candidate.toJSON() }); }; c.onconnectionstatechange = () => { if (c.connectionState === 'failed' || c.connectionState === 'closed') bad(); else if (c.connectionState === 'disconnected') later(() => { if (c.connectionState === 'disconnected') bad(); }, 4000); }; p.bad = bad; later(() => { if (p.pc === c && !p.d) bad(); }, 16000);
+      d.onopen = () => { if (p.pc !== c) return; p.d = true; p.fail = 0; log.direct++; p.seen = p.ds = now(); this.tell(p, this.card(1)); }; d.onclose = bad; d.onmessage = e => { if (p.pc !== c || typeof e.data !== 'string' || e.data.length > 90000) return; p.ds = now(); try { const m = JSON.parse(e.data); m.f = p.id; if ('hubab'.includes(m.k)) { log.in++; if (m.k === 'a') p.seen = now(); else this.act(m, p.key, true); } } catch { log.bad++; } }; return c;
     }
     async signal(p, m) { if (this.open) return; if (m.k === 'c') { await p.pc?.addIceCandidate(m.c).catch(() => { }); return; } const d = m.d; if (!d || typeof d.sdp !== 'string' || d.sdp.length > 9000) return; if (d.type === 'offer') { if (id < p.id) return; const c = this.wire(p); await c.setRemoteDescription(d); await c.setLocalDescription(await c.createAnswer()); await this.gather(c); if (p.pc === c) this.send({ k: 's', to: p.id, d: { type: c.localDescription.type, sdp: c.localDescription.sdp } }); } else if (d.type === 'answer' && p.pc && p.pc.signalingState === 'have-local-offer') await p.pc.setRemoteDescription(d); }
     tell(p, m) { if (!p.d || p.dc?.readyState !== 'open' || p.dc.bufferedAmount > 800000) return; m.n = ++seq; try { p.dc.send(JSON.stringify(m)); log.out++; } catch { } }
@@ -115,13 +123,14 @@
   /* ---------- the own words and steps go out in small parcels: over the direct lines, over the brokers, over the relays ---------- */
   const ways = [{ u: {}, b: [], t: 0 }, { u: {}, b: [], t: 0 }, { u: {}, b: [], t: 0 }]; let beat = 0, tick0 = now(); const clear = () => { for (const w of ways) { w.u = {}; w.b = []; } }, load = (w, n) => { const m = { k: 'u', u: w.u }; w.u = {}; if (w.b.length) m.b = w.b.splice(0, n); return m; };
   function pulse() {
-    const t = now(), gap = t - tick0; tick0 = t; if (gap > 4000) for (const b of BUS.values()) for (const p of b.P.values()) p.seen += gap;      // the page was asleep, not the others
+    const t = now(), gap = t - tick0; tick0 = t; if (gap > 4000) for (const b of BUS.values()) for (const p of b.P.values()) { p.seen += gap; p.ds += gap; p.on = p.on.map(x => x + gap); }      // the page was asleep, not the others
     if (R) {
+      for (const p of R.P.values()) if (p.d && t - p.ds > 14000) p.bad();      // a direct line on which nothing comes any more
       const all = [...R.P.values()], near = all.filter(p => p.d), f = R.reach(true), s = R.reach(false), has = w => w.b.length || Object.keys(w.u).length, [A, B, C] = ways;
       if (t > A.t && has(A)) { A.t = t + 60; const m = load(A, 12); for (const p of near) R.tell(p, { ...m }); if (!near.length) A.b = []; }
       if (t > B.t && has(B)) { B.t = t + 140 + 12 * all.length; const m = load(B, 3); if (f) R.send(m, f); else B.b = []; }
       if (t > C.t && has(C)) { const n = Math.max(1, Math.min(4, L.filter(l => l.i > 2 && l.up).length)); C.t = t + 1200 / n + 40 * all.length; const m = load(C, 8); if (s) { turn++; R.send(m, s); } else C.b = []; }      // each relay is asked for less than one note a second
-      if (t > beat) { beat = t + 4500 + Math.random() * 1500; for (const p of near) R.tell(p, { k: 'a' }); const to = f | s; if (to) { turn++; R.send(R.card(1), to); } if (t - (R.sent0 || 0) > 14000) { R.sent0 = t; R.send(R.card(1), FAST & ~to); } }
+      if (t > beat) { beat = t + 4500 + Math.random() * 1500; for (const p of near) R.tell(p, { k: 'a' }); let to = s; for (const p of all) if (!p.d) to |= mask() & p.m & FAST; if (to) { turn++; R.send(R.card(1), to, true); } if (t - (R.sent0 || 0) > 14000) { R.sent0 = t; R.send(R.card(1), FAST | s); } }
     }
     if (!(mask() & FAST)) for (const b of BUS.values()) if (b !== R && b.id && live && t > (b.asked || 0) + 24000) { b.asked = t; b.poke(); }
     for (const b of BUS.values()) for (const p of [...b.P.values()]) if (t - p.seen > GONE + (b === R ? 0 : 9000)) b.drop(p);
@@ -151,5 +160,5 @@
   });
   let begun = null; const start = () => begun ||= (async () => { BROKERS.forEach((u, i) => L.push(new Line(u, i))); if (location.hash.startsWith('#meet')) notes(); later(() => { if (!(mask() & FAST)) notes(); }, 3500); await born; while (!await up1(60000)); own(); tidy(); return room; })();
   window.claude = Object.freeze({ use: async n => n === 'room' ? start() : n === 'downloads' ? saver : null, web: Object.freeze({ link: SITE, open: OPEN }) });
-  if (DBG) window.netlog = { log, get lines() { const o = Array(7).fill(null); for (const l of L) o[l.i] = l.up; return o; }, get R() { return R; }, BUS, get id() { return id; }, ALL, notes };
+  if (DBG) window.netlog = { log, get lines() { const o = Array(7).fill(null); for (const l of L) o[l.i] = l.up; return o; }, get R() { return R; }, BUS, L, get id() { return id; }, ALL, notes };
 })();
