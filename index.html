@@ -8,7 +8,7 @@
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#1a2226">
 <meta property="og:type" content="website"><meta property="og:title" content="เดินชม SCB Park จำลอง แล้วมาเจอกันในนั้น"><meta property="og:description" content="แบบจำลอง 3 มิติเดินได้อิสระ สร้างตัวละครจากรูปของตัวเอง ชวนเพื่อนด้วย QR มาเจอกัน แชต และยื่นของให้กันได้ ไม่ต้องสมัครหรือล็อกอิน แบบจำลองไม่เป็นทางการ ไม่ใช่เว็บไซต์ของธนาคาร"><meta property="og:url" content="https://thuntanawat.github.io/Zue/"><meta property="og:image" content="https://thuntanawat.github.io/Zue/cover.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' blob: data:; media-src 'self' blob: data:; connect-src 'self' blob: data: wss://broker.emqx.io:8084 wss://broker.hivemq.com:8884 wss://test.mosquitto.org:8081; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' blob: data:; media-src 'self' blob: data:; connect-src 'self' blob: data: wss://broker.emqx.io:8084 wss://broker.hivemq.com:8884 wss://test.mosquitto.org:8081 wss://0.peerjs.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap">
@@ -150,7 +150,7 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline
 <p><b>ทุกภาพในหน้านี้เป็นภาพจำลอง ไม่ใช่ภาพถ่าย</b> สร้างโมเดล 3 มิติขนาดจริงก่อน แล้วใช้ AI ทำพื้นผิวให้เหมือนถ่ายจริงจากกล้องรอบทิศทาง 233 จุด คนและรถเป็นโมเดลที่ขยับได้ ไม่มีตัวตนจริง ยกเว้นคนที่มีป้ายชื่อเหนือหัว ซึ่งเป็นผู้ชมที่เข้าห้องเดียวกันอยู่ตอนนั้น</p>
 <h3>เจอกัน คุยกัน และยื่นของให้กัน</h3>
 <p>กดปุ่ม “เจอกัน” เพื่อแต่งตัวละครและเข้าห้อง กด “เชิญ” เพื่อแสดง QR ให้เพื่อนสแกนเข้ามายืนตรงหน้าคุณ หรือปัก QR ไว้ที่จุดจริงในอาคาร ให้คนที่สแกนเข้ามายืนที่จุดเดียวกันในแบบจำลอง ของบนเคาน์เตอร์ โต๊ะ และม้านั่งหยิบได้เมื่อเข้าไปใกล้ ถือได้ 3 ชิ้น วางบนโต๊ะได้โดยแตะตรงที่จะวาง และยื่นให้คนที่ยืนห่างไม่เกิน 3 เมตร บนคอมพิวเตอร์กด F เพื่อหยิบหรือยื่น กด Enter เพื่อพิมพ์คุย กด V เพื่อมองจากด้านหลัง</p>
-<p>รูปต้นฉบับอยู่ในเครื่องของคุณเท่านั้น คนในห้องได้รับเฉพาะภาพใบหน้าที่ตัดแล้ว ขนาด 256 จุด ระหว่างที่อยู่ในห้องด้วยกัน ชื่อ ตำแหน่ง แชต และของที่ถือเข้ารหัสด้วยกุญแจที่สร้างจากชื่อห้อง แล้วส่งผ่านตัวกลางรับส่งข้อความสาธารณะ (EMQX, HiveMQ, Mosquitto) ในห้องที่ตั้งชื่อเอง เครื่องของแต่ละคนจะต่อถึงกันโดยตรงเมื่อทำได้ เครื่องในห้องเดียวกันจึงรู้หมายเลขอินเทอร์เน็ตของกันและกัน หน้านี้ไม่เก็บข้อมูลไว้ที่ไหน เมื่อทุกคนออกจากห้อง ของจะกลับที่เดิม ตำแหน่งที่เห็นคือตำแหน่งในแบบจำลอง ไม่ใช่ตำแหน่งจริงของคุณ</p>
+<p>รูปต้นฉบับอยู่ในเครื่องของคุณเท่านั้น คนในห้องได้รับเฉพาะภาพใบหน้าที่ตัดแล้ว ขนาด 256 จุด ระหว่างที่อยู่ในห้องด้วยกัน ชื่อ ตำแหน่ง แชต และของที่ถือเข้ารหัสด้วยกุญแจที่สร้างจากชื่อห้อง แล้วส่งผ่านตัวกลางรับส่งข้อความสาธารณะ (EMQX, HiveMQ, Mosquitto, PeerJS) ในห้องที่ตั้งชื่อเอง เครื่องของแต่ละคนจะต่อถึงกันโดยตรงเมื่อทำได้ เครื่องในห้องเดียวกันจึงรู้หมายเลขอินเทอร์เน็ตของกันและกัน หน้านี้ไม่เก็บข้อมูลไว้ที่ไหน เมื่อทุกคนออกจากห้อง ของจะกลับที่เดิม ตำแหน่งที่เห็นคือตำแหน่งในแบบจำลอง ไม่ใช่ตำแหน่งจริงของคุณ</p>
 <h3>วัดจากแผนที่และภาพถ่ายทางอากาศ</h3>
 <p>ตำแหน่ง ขนาด และจำนวนชั้นของอาคารสำนักงานใหญ่ 37 และ 24 ชั้น East 21 และ 5 ชั้น West 21 และ 12 ชั้น ลานน้ำพุ กันสาด ทางรถ ลานต้นโพธิ์ และตำแหน่งแท่นพระบรมราชานุสาวรีย์</p>
 <h3>ทำตามข้อมูลและภาพที่เผยแพร่</h3>
@@ -210,7 +210,7 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline
 <div id="sim" hidden><iframe title="โหมดจำลองแสงแดดและฟิสิกส์" allow="fullscreen"></iframe><button id="simx">กลับไปโหมดภาพเหมือนจริง</button></div>
 <div id="load"><p>กำลังโหลดภาพ<small>แบบจำลองที่ทำขึ้นเอง ไม่ใช่เว็บไซต์ของธนาคาร</small></p></div>
 <div id="fail" hidden><p>เครื่องนี้เปิดภาพรอบทิศทางไม่ได้ ลองเปิดด้วย Chrome, Edge หรือ Safari รุ่นใหม่ แล้วโหลดหน้านี้อีกครั้ง</p></div>
-<script src="v/083cb392/net.js"></script>
-<script type="module" src="v/083cb392/free.js"></script>
+<script src="v/630efb2f/net.js"></script>
+<script type="module" src="v/630efb2f/free.js"></script>
 </body>
 </html>
