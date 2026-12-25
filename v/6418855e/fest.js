@@ -146,6 +146,9 @@ export const fest = {
     let s = null; try { s = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { } const f = byDate(); apply({ t: s && s.t >= 0 && s.t < 3 ? s.t | 0 : 1, q: seasonOf() === 1 ? 2 : seasonOf(), f: 0 }, true).catch(() => { }); if (f && !location.hash.startsWith('#meet')) setTimeout(() => { if (F || M.on()) return; const e = $('#air1'); e.firstElementChild.textContent = { 1: 'วันนี้วันสงกรานต์ เปิดลานเล่นน้ำ', 2: 'ช่วงคริสต์มาส เปิดหิมะและต้นคริสต์มาส', 3: `ช่วงปีใหม่ ${BE} เปิดลานปีใหม่`, 4: 'วันแห่งความรัก เปิดลานดอกไม้' }[f]; e.firstElementChild.onclick = () => { e.hidden = true; this.choose({ f }); }; e.lastElementChild.onclick = () => { e.hidden = true; }; e.hidden = false; setTimeout(() => { e.hidden = true; }, 16000); }, 3200); paint();
   },
   choose(s) { const n = { ...A.air.state, ...s }; if (s.f === 1 && s.q === undefined) n.q = 0; if (s.f > 1 && s.q === undefined) n.q = 2; if (s.q === 1 && n.f === 2) n.f = 0; apply(n).catch(e => console.warn(e.message)); try { localStorage.setItem(KEY, JSON.stringify({ t: n.t })); } catch { } mood.v++; mood.by = 'me'; this.share(); },
+  /** small joys for the rally: a glint, a burst of paper with a chime, the chime alone */
+  spark(a, b, z) { const L = []; for (let i = 0; i < 26; i++) { const t = Math.random() * TAU, s = .3 + 1.1 * Math.random(); L.push([a, b, z, clock, Math.cos(t) * s, Math.sin(t) * s, .5 + 1.4 * Math.random(), .8, 1.5, 1.1, .45, 4, .016 + .014 * Math.random(), Math.random(), z - 9]); } fling(L); },
+  cheer(a, b, z) { joy('g', a, b, z, clock); boom('g'); }, chime() { boom('g'); },
   /** what the others of the room see; the newest choice wins */
   share() { const s = A.air.state; M.main()?.presence({ w: [mood.v, s.t, s.q, s.f] }).catch(() => { }); },
   enter() { if (mood.v) { mood.v = 0; } mood.t = clock + 1.6; },      // the air of the room comes first, one's own only when nobody has chosen

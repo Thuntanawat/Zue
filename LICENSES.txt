@@ -9,7 +9,7 @@ This is an unofficial model. It is not a site of Siam Commercial Bank, its group
    (c) OpenStreetMap contributors, Open Database License (ODbL) 1.0
    https://www.openstreetmap.org/copyright
 
-2. People: Microsoft Rocketbox avatar library (reduced in size, recoloured, faces replaced by the visitor's own)
+2. People and the bodies of the two bronze figures of the monument: Microsoft Rocketbox avatar library (reduced in size, recoloured, faces replaced by the visitor's own; the bronze figures were given new poses, clothes and heads)
    Copyright (c) 2020 Microsoft. MIT License, text below.
    https://github.com/microsoft/Microsoft-Rocketbox
 
