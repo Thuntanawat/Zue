@@ -43,6 +43,7 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline
   <button data-p="meet" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.300"/><path d="M2.800 19.500c.6-3.600 3-5.500 6.200-5.500s5.600 1.900 6.200 5.500M15.500 5a3.200 3.200 0 0 1 0 6.200M17.300 14.300c2.200.7 3.500 2.500 3.900 5.200"/></svg><span>เจอกัน</span><i id="count" hidden></i></button>
   <button id="askqr" data-p="qr" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2.300v2.300H14zM17.700 17.700H20V20h-2.300zM18.800 14H20v1.200M14 18.800V20h1.200"/></svg><span>เชิญ</span></button>
   <button data-p="places" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.4A7 7 0 0 1 19 9.6C19 14.800 12 21 12 21z"/><circle cx="12" cy="9.600" r="2.500"/></svg><span>สถานที่</span></button>
+  <button data-p="mood" id="moodb" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="9" cy="10" r="3.600"/><path d="M9 2.500v1.700M9 15.800v1.700M1.500 10h1.700M3.700 4.700l1.200 1.200M3.700 15.300l1.200-1.200M14.300 4.700l-1.200 1.200M20.800 16.900a5 5 0 1 1-4.600-6.700 4 4 0 0 0 4.600 6.700z"/></svg><span>บรรยากาศ</span></button>
   <button data-p="map" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M3 6l6-2.500 6 2.500 6-2.500v14.500l-6 2.500-6-2.500-6 2.500zM9 3.500v14.500M15 6v14.500"/></svg><span>แผนที่</span></button>
   <button id="lab" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 5h9l7 7-8 8-8-8z"/><circle cx="8.500" cy="9.500" r="1.300"/></svg><span>ป้ายชื่อ</span></button>
   <button id="snd" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 19V5L7.500 9.500zM15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></svg><span>เสียง</span></button>
@@ -79,6 +80,10 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline
 <div id="log" role="log" aria-live="polite"></div>
 <div id="nearby" hidden><button></button><button aria-label="ปิด">✕</button></div>
 <div id="side"><div id="bag" role="group" aria-label="ของที่ถืออยู่" hidden></div><div id="act"></div></div>
+<div id="air1" hidden><button></button><button aria-label="ไม่ต้อง">ไม่ต้อง</button></div>
+<div id="splat" aria-hidden="true" hidden></div>
+<div id="wish" role="dialog" aria-labelledby="wishto" hidden><b id="wishto"></b><div id="wishes" role="group" aria-label="คำอวยพร"></div><input id="wishsay" maxlength="80" autocomplete="off" enterkeyhint="send" placeholder="หรือเขียนเอง" aria-label="เขียนคำอวยพรเอง"><button id="wishgo">มอบ</button><button id="wishno">ยกเลิก</button></div>
+<div id="card" role="dialog" aria-labelledby="cardfrom" hidden><svg class="gbox" viewBox="0 0 120 110" aria-hidden="true"><g class="lid"><path d="M10 34h100v18H10z" fill="#c9202c"/><path d="M52 34h16v18H52z" fill="#f6cf6a"/><path d="M60 34C48 8 22 14 30 27c5 8 20 7 30 7zM60 34c12-26 38-20 30-7-5 8-20 7-30 7z" fill="none" stroke="#f6cf6a" stroke-width="6"/></g><path d="M16 52h88v52H16z" fill="#b41a26"/><path d="M52 52h16v52H52z" fill="#f6cf6a"/></svg><svg class="grose" viewBox="0 0 120 120" aria-hidden="true"><path d="M60 118c-2-26 1-40 0-58" fill="none" stroke="#3f7d3a" stroke-width="5"/><path d="M59 92C44 92 36 84 32 74c14-2 25 5 27 18zM61 84c13 0 21-7 25-17-13-2-23 4-25 17z" fill="#4b9145"/><circle cx="60" cy="38" r="25" fill="#c5122d"/><path d="M36 34c8 26 40 28 49 0-4 12-16 17-25 15S42 44 36 34zM44 22c4 16 26 20 34 4-5 7-12 9-19 8s-12-5-15-12zM52 16c2 9 13 11 18 2" fill="#e84a63"/></svg><b id="cardfrom"></b><p id="cardsay"></p><button id="cardopen">เปิดกล่อง</button><button id="cardok">ปิด</button></div>
 <div id="offer" role="dialog" aria-label="มีคนยื่นของให้" hidden><b></b><button id="yes">รับ</button><button id="no">ไม่รับ</button></div>
 <div id="askface" role="dialog" aria-labelledby="askt" hidden><b id="askt">ให้คนในห้องเห็นใบหน้านี้ไหม</b><p>กดให้เห็นเมื่อรูปนี้คือใบหน้าของคุณเอง คนที่อยู่ห้องเดียวกันจะเห็นบนตัวละครของคุณ</p><button id="facey">ให้เห็น</button><button id="facen">ยังไม่ให้เห็น</button></div>
 <form id="talk" aria-label="คุยกับคนอื่น"><button type="button" id="scope" aria-pressed="false" title="ใกล้ๆ คือคนในระยะ 12 เมตร">ใกล้ๆ</button><input id="say" maxlength="160" autocomplete="off" enterkeyhint="send" placeholder="พิมพ์คุยกัน" aria-label="ข้อความ"><button type="button" id="wave" aria-label="โบกมือ"><svg viewBox="0 0 24 24"><path d="M8 13V6.500a1.500 1.500 0 0 1 3 0V11M11 10.500V5a1.500 1.500 0 0 1 3 0v5.500M14 10.700V6.500a1.500 1.500 0 0 1 3 0V14c0 4-2.300 6.500-5.500 6.500-2.700 0-4-1.200-5.200-3.300L4.200 13.600a1.450 1.450 0 0 1 2.500-1.500L8 14"/><path d="M19.500 4.500c.9.9 1.300 1.900 1.300 3.200M3.800 7.500c0-1.200.4-2.200 1.200-3.100"/></svg></button><button type="button" id="clap" aria-label="ปรบมือ"><svg viewBox="0 0 24 24"><path d="M12.500 20.500c3.800 0 6.500-2.700 6.500-6.300V9.800a1.300 1.300 0 0 0-2.600 0v1.500L11.700 6.600a1.300 1.300 0 0 0-1.900 1.900l3.200 3.200-4.300-4.300a1.300 1.300 0 0 0-1.900 1.900l4.300 4.300-3.500-3.500a1.300 1.300 0 0 0-1.900 1.900l4.700 4.700c1.300 1.300 2 2.800 2.100 3.800zM9.500 3V1.800M13.200 3.800l.8-1.100M5.800 4.300l-.9-1"/></svg></button><button id="sendit">ส่ง</button></form>
@@ -144,6 +149,11 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline
 <button id="noface" class="wide" hidden>ลบรูปใบหน้า</button></aside>
 <aside id="places" class="pane" hidden aria-label="สถานที่"><header><h2>ไปที่ไหนดี</h2><button class="x">ปิด</button></header><div id="grid"></div></aside>
 <aside id="map" class="pane" hidden aria-label="แผนที่"><header><h2>แผนที่ชั้นล่าง</h2><button class="x">ปิด</button></header><div id="mapv" class="row two" role="group" aria-label="เลือกส่วนของแผนที่"></div><svg role="img" aria-label="ผังอาคาร แตะเพื่อไปที่นั่น"></svg><p>ด้านบนคือฝั่งถนนรัชดาภิเษก แตะตรงไหนก็ได้เพื่อไปที่นั่น</p></aside>
+<aside id="mood" class="pane" hidden aria-label="บรรยากาศ"><header><h2>บรรยากาศ</h2><button class="x">ปิด</button></header>
+<h3>ช่วงเวลา</h3><div class="row chips" data-k="t" role="group" aria-label="ช่วงเวลา"><button value="0">เช้า</button><button value="1">กลางวัน</button><button value="2">กลางคืน</button></div>
+<h3>ฤดู</h3><div class="row chips" data-k="q" role="group" aria-label="ฤดู"><button value="0">ร้อน</button><button value="1">ฝน</button><button value="2">หนาว</button></div>
+<h3>เทศกาล</h3><div class="row chips" data-k="f" role="group" aria-label="เทศกาล"><button value="0">ไม่มี</button><button value="1">สงกรานต์</button><button value="2">คริสต์มาส</button><button value="3">ปีใหม่</button><button value="4">วาเลนไทน์</button></div>
+<p id="moodsay"></p><p class="fine">ถ้าอยู่ในห้องเดียวกัน ทุกคนจะเห็นบรรยากาศเดียวกัน</p></aside>
 <aside id="floors" class="pane" hidden aria-label="เลือกชั้น"><header><h2>ลิฟต์</h2><button class="x">ปิด</button></header><div class="list"></div></aside>
 <aside id="about" class="pane" hidden aria-label="ที่มาของแบบจำลอง"><header><h2>อะไรจริง อะไรประมาณ</h2><button class="x">ปิด</button></header>
 <div class="txt">
@@ -152,6 +162,9 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline
 <h3>เจอกัน คุยกัน และยื่นของให้กัน</h3>
 <p>กดปุ่ม “เจอกัน” เพื่อแต่งตัวละครและเข้าห้อง กด “เชิญ” เพื่อแสดง QR ให้เพื่อนสแกนเข้ามายืนตรงหน้าคุณ หรือปัก QR ไว้ที่จุดจริงในอาคาร ให้คนที่สแกนเข้ามายืนที่จุดเดียวกันในแบบจำลอง ของบนเคาน์เตอร์ โต๊ะ และม้านั่งหยิบได้เมื่อเข้าไปใกล้ ถือได้ 3 ชิ้น วางบนโต๊ะได้โดยแตะตรงที่จะวาง และยื่นให้คนที่ยืนห่างไม่เกิน 3 เมตร บนคอมพิวเตอร์กด F เพื่อหยิบหรือยื่น กด Enter เพื่อพิมพ์คุย กด V เพื่อมองจากด้านหลัง</p>
 <p>รูปต้นฉบับอยู่ในเครื่องของคุณเท่านั้น คนในห้องได้รับเฉพาะภาพใบหน้าที่ตัดแล้ว ขนาด 256 จุด ระหว่างที่อยู่ในห้องด้วยกัน ชื่อ ตำแหน่ง แชต และของที่ถือเข้ารหัสด้วยกุญแจที่สร้างจากชื่อห้อง แล้วส่งผ่านตัวกลางรับส่งข้อความสาธารณะ (EMQX, HiveMQ, Mosquitto และรีเลย์เปิดของเครือข่าย Nostr) ในห้องที่ตั้งชื่อเอง เครื่องของแต่ละคนจะต่อถึงกันโดยตรงเมื่อทำได้ เครื่องในห้องเดียวกันจึงรู้หมายเลขอินเทอร์เน็ตของกันและกัน หน้านี้ไม่เก็บข้อมูลไว้ที่ไหน เมื่อทุกคนออกจากห้อง ของจะกลับที่เดิม ตำแหน่งที่เห็นคือตำแหน่งในแบบจำลอง ไม่ใช่ตำแหน่งจริงของคุณ</p>
+<h3>บรรยากาศและเทศกาล</h3>
+<p>กดปุ่ม “บรรยากาศ” เพื่อเลือกเช้า กลางวัน กลางคืน ฤดู และเทศกาล แสงของแต่ละช่วงคำนวณจากความสูงของอาคารและตำแหน่งโคมไฟในแบบจำลอง โคมไฟใต้กันสาดและแสงจากหน้าต่างเป็นการสมมติ หิมะ ฝน และของตกแต่งไม่มีอยู่จริงในสถานที่</p>
+<p>สงกรานต์สาดน้ำ คริสต์มาสปาหิมะ ปีใหม่มอบของขวัญ วาเลนไทน์ให้ดอกไม้ เล่นได้ทั้งกับเพื่อนในห้องและคนที่เดินผ่าน โดยงดเล่นบริเวณพระบรมราชานุสาวรีย์</p>
 <h3>วัดจากแผนที่ ภาพถ่าย และป้ายผังอาคาร</h3>
 <p>ตำแหน่ง ขนาด และจำนวนชั้นของอาคารสำนักงานใหญ่ 37 และ 24 ชั้น East 21 และ 5 ชั้น West 21 และ 12 ชั้น ลานน้ำพุ กันสาด ทางรถ ทางลงที่จอดรถ แนวเสาหินหน้าตึก และแท่นพระบรมราชานุสาวรีย์</p>
 <p>ต้นโพธิ์กว้างประมาณ 27 เมตร สูงประมาณ 22 เมตร คำนวณจากภาพถ่ายสองมุมและภาพทางอากาศ โถงบันไดเลื่อนและผังชั้นล่างสำนักงานใหญ่ ผังทางเดินและเลขยูนิตร้านชั้นล่างตึก West วัดจากภาพถ่ายและป้ายผังอาคารที่ผู้จัดทำถ่ายเอง</p>
@@ -206,10 +219,25 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline
 #picks{display:flex;gap:8px;flex-wrap:wrap}#picks button{padding:0;overflow:hidden;border:2px solid transparent}#picks button:hover{border-color:var(--gold)}#picks canvas{display:block;border-radius:10px}
 #map .pal circle{fill:#1d6fb8;stroke:#fff;stroke-width:1.500}#map .pal text{font-size:9px}#map .pal{pointer-events:none}
 @media(max-width:760px){#dress{top:46vh;left:0;right:0;bottom:0;width:auto;border-radius:20px 20px 0 0}}
+.chips{flex-wrap:wrap}.chips button{flex:1 1 auto;background:rgba(255,255,255,.13);padding:0 16px}.chips button:hover,.chips button[aria-pressed=true]{background:#fff;color:#12181b;font-weight:600}
+#mood{width:min(430px,calc(100vw - 24px));bottom:auto;max-height:calc(100vh - 90px)}
+#air1{position:fixed;left:50%;top:calc(92px + env(safe-area-inset-top));transform:translateX(-50%);display:flex;background:rgba(14,20,24,.86);border-radius:16px;padding:3px;max-width:calc(100vw - 90px);z-index:3}#air1 button{padding:0 14px;line-height:1.3}#air1 button:first-child{background:var(--gold);color:#1b1608;font-weight:600}#air1 button:first-child:hover{background:#fff}
+body:has(#act .play) #hint{opacity:0}
+#act .play{background:var(--gold);font-size:17px;min-height:54px;padding:8px 24px}
+#splat{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:2;animation:gone 3.4s linear forwards}#splat i{position:absolute;border-radius:50%;transform:translate(-50%,-50%) scale(.2);opacity:0;animation:drop 3s cubic-bezier(.2,.9,.3,1) forwards}
+#splat.w{background:rgba(150,190,210,.10)}#splat.w i{border-radius:46% 54% 52% 48%;background:radial-gradient(circle at 34% 28%,rgba(255,255,255,.85),rgba(210,235,245,.18) 32%,rgba(120,160,180,.20) 66%,rgba(255,255,255,.42) 96%);box-shadow:inset 0 -3px 7px rgba(20,50,70,.28),0 2px 5px rgba(0,0,0,.18)}#splat.s i{background:radial-gradient(circle at 45% 40%,#fff 38%,rgba(255,255,255,.75) 60%,rgba(255,255,255,0) 72%);filter:blur(1.5px)}
+@keyframes drop{0%{opacity:0;transform:translate(-50%,-50%) scale(.2)}8%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}16%{transform:translate(-50%,-50%) scale(1)}70%{opacity:.92}100%{opacity:0;transform:translate(-50%,calc(-50% + 9vh)) scale(.92,1.25)}}@keyframes gone{0%,75%{background-color:inherit}100%{background-color:transparent}}
+#wish,#card{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:6;background:var(--pane);border-radius:20px;padding:20px;width:min(360px,calc(100vw - 36px));display:grid;gap:10px;box-shadow:0 12px 60px rgba(0,0,0,.45);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}#wish b,#card b{font-size:19px;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+#wishes{display:grid;gap:6px}#wishes button{background:rgba(255,255,255,.11);padding:8px 14px;text-align:start;line-height:1.35}#wishes button:hover{background:rgba(255,255,255,.22)}#wishes button[aria-pressed=true]{background:#fff;color:#12181b}#wishsay{min-height:46px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.1);color:#fff;font:inherit;padding:0 14px}#wishsay::placeholder{color:#c3ced2}
+#wishgo,#cardopen{background:var(--gold);color:#1b1608;font-weight:600;min-height:50px}#wishgo:hover,#cardopen:hover{background:#fff}#wishno,#cardok{background:rgba(255,255,255,.13)}#wishno:hover,#cardok:hover{background:rgba(255,255,255,.25)}
+#card{text-align:center;justify-items:center}#card button{width:100%}#card p{margin:0;font-size:18px;line-height:1.5;overflow-wrap:anywhere}#card svg{width:132px;height:auto}#card.g .grose,#card.r .gbox{display:none}#card .lid{transition:transform .7s cubic-bezier(.2,1.5,.4,1);transform-origin:12px 50px}#card svg{overflow:visible}#card.open .lid{transform:translate(-5px,-7px) rotate(-19deg)}
+.studio #air1,.studio #splat,.studio #wish,.studio #card{visibility:hidden}
+@media(max-width:900px) and (max-height:780px){#side{right:calc(70px + env(safe-area-inset-right));max-width:calc(100vw - 150px)}}
+@media(max-width:600px){#mood{top:auto;bottom:calc(14px + env(safe-area-inset-bottom));left:12px;right:12px;width:auto;max-height:76vh}}
 </style>
 <div id="load"><p>กำลังโหลดภาพ<small>แบบจำลองที่ทำขึ้นเอง ไม่ใช่เว็บไซต์ของธนาคาร</small></p></div>
 <div id="fail" hidden><p>เครื่องนี้เปิดภาพรอบทิศทางไม่ได้ ลองเปิดด้วย Chrome, Edge หรือ Safari รุ่นใหม่ แล้วโหลดหน้านี้อีกครั้ง</p></div>
-<script src="v/2eac5e1c/net.js"></script>
-<script type="module" src="v/2eac5e1c/free.js"></script>
+<script src="v/d55ce3fa/net.js"></script>
+<script type="module" src="v/d55ce3fa/free.js"></script>
 </body>
 </html>
