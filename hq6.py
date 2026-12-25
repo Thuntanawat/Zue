@@ -171,6 +171,7 @@ def rear():
         a,b=LR(g,5,1.05),LR(g,SF-.1,1.05); P=[P3(a,0),P3(b,0),P3(b,CE),P3(a,CE)]; L=np.linalg.norm(b-a); U=[[0,0],[L,0],[L,CE],[0,CE]]; Q('stone_grey',P if g<0 else P[::-1],U if g<0 else U[::-1]); flat('soffit_navy',Polygon([tuple(p) for p in (LR(g,5,.4),LR(g,SF-.1,.4),LR(g,SF-.1,1.05),LR(g,5,1.05))]).buffer(0),CE+.02,True)
         for s in range(5,18): p=LR(g,s+.5,.78); cyl('lamp_warm',P3(p,CE-.02),.075,.06,12)
     a,b=LR(-1,SF),LR(1,SF); Q('stone_grey',[P3(a,0),P3(b,0),P3(b,4.2),P3(a,4.2)][::-1])
+    e_=PO(RM+.24,150); stone(e_,LR(1,5,0),0.,FB,3); Q('stone_grey',[P3(LR(1,5,0),0),P3(LR(1,5,1.05),0),P3(LR(1,5,1.05),FB),P3(LR(1,5,0),FB)]); Q('stone_grey',[P3(LR(1,5,1.05),0),P3(LR(1,5,0),0),P3(LR(1,5,0),FB),P3(LR(1,5,1.05),FB)])      # behind the picture wall the tower is closed
     g=Polygon([tuple(p) for p in (LR(-1,RS+.7,-.6),LR(-1,SF-.4,-.6),LR(1,SF-.4,-.6),LR(1,RS+.7,-.6))]).buffer(0); prism('granite_dark',g.difference(g.buffer(-.25)),0,.5); flat('soil',g.buffer(-.25),.42); r=np.random.default_rng(6); x0,y0,x1,y1=g.bounds; n=0
     while n<46:
         q=np.array([x0+(x1-x0)*r.random(),y0+(y1-y0)*r.random()])
