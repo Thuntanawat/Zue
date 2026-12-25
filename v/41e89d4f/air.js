@@ -24,7 +24,7 @@ vec3 air(vec3 c,vec3 z,vec3 n,float d,out float wet,out float snw){ // c what th
   if(aM.z>0.){ float op=inn?aUp(q,z.y+.15,3):1.; wet=fa*op*aM.z; l*=1.-.42*wet; }
   return pow(max(aFog(l,d),0.),vec3(.4545)); }
 vec3 airLeaf(vec3 c,vec3 z,float d,float r,float top){ // leaves have no clear side: half shade by day, lamps from below at night
-  vec3 l=pow(max(c,0.),vec3(2.2)); vec2 q=(vec2(z.x,-z.z)-vec2(${A0}.,${B0}.))/${CS}; bool inn=q.x>1.&&q.y>1.&&q.x<${GW - 2}.&&q.y<${GH - 2}.; float g=-1.,sn=1.; vec3 m=vec3(0.); if(inn){ g=texelFetch(HT,ivec2(q),0).w; m=texture(LM,q/vec2(${GW}.,${GH}.)).rgb; m*=m*1.2; if(aH==2) sn=.35+.65*aUp(q,z.y+3.,2); }
+  vec3 l=pow(max(c,0.),vec3(2.2)); if(aI.x>.5) return pow(max(l*mix(vec3(1.),aR,clamp(aI.y+(1.-aI.y)*smoothstep(aI.z*.35,aI.z,z.y),0.,1.))*mix(vec3(1.),vec3(1.05,1.,.92),aM.x),0.),vec3(.4545)); /* pot plants keep the light of their room */ vec2 q=(vec2(z.x,-z.z)-vec2(${A0}.,${B0}.))/${CS}; bool inn=q.x>1.&&q.y>1.&&q.x<${GW - 2}.&&q.y<${GH - 2}.; float g=-1.,sn=1.; vec3 m=vec3(0.); if(inn){ g=texelFetch(HT,ivec2(q),0).w; m=texture(LM,q/vec2(${GW}.,${GH}.)).rgb; m*=m*1.2; if(aH==2) sn=.35+.65*aUp(q,z.y+3.,2); }
   float up=max(z.y-g,0.); vec3 E=aK*1.15+aC*sn*.42+m*aL*(.30+.75*exp(-up/5.))*exp(-max(up-7.,0.)/9.); if(aM.w>0.&&aM.x+aM.y+aM.z<.5) E=vec3(.62); l*=E/.62; if(aM.w>0.&&r>=0.){ float t=aNz(z.xz*1.3+z.y*.7)*.45+aNz(z.zy*4.1+z.x*2.3)*.30+aNz(z.xy*13.+z.z*9.)*.25, k=smoothstep(.50,.66,t+.34*top-.06)*aM.w; l=mix(l,vec3(.80,.86,.95)*E*(.70+.9*min(dot(c,vec3(.33)),.5)),k*.92); } return pow(max(aFog(l,d),0.),vec3(.4545)); }
 `;
 const SKY = `uniform vec3 aX; uniform sampler2D SK; // which sky: night, morning, rain
