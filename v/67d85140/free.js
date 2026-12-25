@@ -46,12 +46,12 @@ const VS_W = `#version 300 es
 precision highp float; layout(location=0) in vec3 p; layout(location=1) in vec2 t; layout(location=2) in vec4 c; uniform mat4 M; uniform vec3 sh; out vec3 w; out vec2 uv; out vec4 vc;
 void main(){ w=p+sh; uv=t; vc=c; gl_Position=M*vec4(w,1.); }`;
 const FS_W = `#version 300 es
-precision highp float; precision highp int; ${PROJ} ${OUTC} uniform sampler2D AT,OR,NZ,EV; uniform vec4 orx,pool; uniform vec3 camW,sd,ge; uniform float wt,ey; in vec3 w; in vec2 uv; in vec4 vc; layout(location=0) out vec4 o;
+precision highp float; precision highp int; ${PROJ} ${OUTC} uniform sampler2D AT,OR,NZ,EV; uniform vec4 orx,pool; uniform vec3 camW,sd,ge; uniform float wt,ey,inn; in vec3 w; in vec2 uv; in vec4 vc; layout(location=0) out vec4 o;
 float rip(vec2 p){ return texture(NZ,p*.11+vec2(wt*.011,-wt*.016),1.3).r*.6+texture(NZ,p.yx*.23+vec2(-wt*.023,wt*.014),1.6).r*.4; }
 vec3 water(vec3 z){ float rc=length(w); vec3 v=w/rc; float h=rip(z.xz), k=.95/(1.+rc*.09); vec3 n=normalize(vec3((h-rip(z.xz+vec2(.09,0.)))*k,1.,(h-rip(z.xz+vec2(0.,.09)))*k)), r=reflect(v,n); r.y=abs(r.y)+.015; r=normalize(r); float f=min(.03+.97*pow(1.-max(dot(-v,n),0.),5.),.82);
  vec3 c=mix(vec3(.30,.345,.215)*(.72+.56*h),textureLod(EV,eqr(r,ey),1.).rgb*ge,f)+pow(max(dot(r,sd),0.),500.)*.7; float e=-z.z, j=abs(fract((e+11.)/1.05+.5)-.5)*1.05; if(abs(e)<11.4&&z.x<18.){ float q=length(vec2(z.x-16.42,j)), u=length(vec2(z.x-14.2,j)), a=texture(NZ,z.xz*1.9+vec2(wt*.31,-wt*.23)).r; c=mix(c,vec3(.9,.94,.94),clamp(smoothstep(.62,.08,q)*smoothstep(.36,.62,a)+smoothstep(.2,.04,u)*.7,0.,1.)); } return c; }
 void main(){ if(pool.w>0.){ vec3 z=w+camW; if(abs(z.y-pool.w)<.012&&z.x>pool.x&&z.x<pool.y&&abs(z.z)<pool.z&&abs(face(w).y)>.9){ o=fin(water(z)); return; } } vec3 b; if(vc.a>.9) b=vc.rgb; else if(vc.a>.3){ vec2 q=vec2(w.x+camW.x,-camW.z-w.z); b=texture(OR,(q-orx.xy)*orx.zw).rgb; } else b=texture(AT,uv).rgb; vec3 n=face(w), c=photo(b,w,n); float rc=length(w), up=smoothstep(.7,.95,abs(n.y))*step(w.y,0.)+.3*smoothstep(.5,.2,abs(n.y))*step(w.y+camW.y,4.5);
- vec3 z=w+camW; vec2 q=abs(n.y)>.7?z.xz:abs(n.x)>abs(n.z)?z.zy:z.xy; float g=texture(NZ,q*.83).r*.62+texture(NZ,q.yx*2.31+.37).r*.38-.5; float k=up*clamp(log2(txs/(rc*pxa*1.6))*.3,0.,1.)*smoothstep(26.,9.,rc); float gr=clamp((c.g-max(c.r,c.b))*9.,0.,1.); c*=1.+g*k*(1.05+1.5*gr); o=fin(c); }`;
+ vec3 z=w+camW; vec2 q=abs(n.y)>.7?z.xz:abs(n.x)>abs(n.z)?z.zy:z.xy; float g=texture(NZ,q*.83).r*.62+texture(NZ,q.yx*2.31+.37).r*.38-.5; float k=up*clamp(log2(txs/(rc*pxa*1.6))*.3,0.,1.)*smoothstep(26.,9.,rc)*(1.-inn*.9*smoothstep(-1.42,-1.2,w.y)); float gr=clamp((c.g-max(c.r,c.b))*9.,0.,1.); c*=1.+g*k*(1.05+1.5*gr); o=fin(c); }`;
 const VS_T = `#version 300 es
 precision highp float; layout(location=0) in vec3 p; layout(location=1) in vec3 q; layout(location=2) in vec4 c; layout(location=3) in vec4 I; layout(location=4) in vec2 J; uniform mat4 M; uniform vec3 camW; uniform float grow,time; out vec3 w; out vec4 vc; out float lf; out vec3 e; flat out vec4 dm;
 void main(){ lf=c.a; int k4=gl_VertexID&3; e=vec3(k4==0||k4==3?-1.:1.,k4<2?-1.:1.,float((gl_VertexID>>2)%97)); float g=c.a>.9?grow:1.; vec3 l=(q+(p-q)*g)*I.w; float s=sin(J.x),k=cos(J.x); vec3 r=vec3(l.x*k-l.y*s,l.x*s+l.y*k,l.z); vec3 z=r+I.xyz; if(c.a>.9){ float a=time*1.1+z.x*.35+z.y*.27, b=time*2.7+dot(q,vec3(5.1,3.7,4.3)); z+=vec3(sin(a)*.035+sin(b)*.012,cos(a*.8)*.03,sin(b*1.3)*.012)*clamp(l.z*.25,0.,1.6); } w=vec3(z.x,z.z,-z.y)-camW; vc=vec4(c.rgb,1.); dm=vec4(vec3(I.x,I.z+J.y,-I.y)-camW,J.y); gl_Position=M*vec4(w,1.); }`;
@@ -184,7 +184,7 @@ const wide = (p, q) => { const L = Math.hypot(q[0] - p[0], q[1] - p[1]), n = Mat
 const cam = { a: 0, b: 0, z: EYE, g: 0, yaw: 0, pitch: 0, fov: innerWidth < innerHeight ? 80 : 70 }; let L = null, lvl = null;      // L: level data in use
 const SPEED = [['เดิน', 1.5], ['เร็ว', 3.2], ['วิ่ง', 6.5], ['เร็วมาก', 13]]; let gear = 1, path = [], vel = [0, 0], stepPhase = 0, bob = 0, dim = 1, busy = false, moved = 0;
 function level(id) { // ground or a floor: { zones, dz, nodes }
-  if (W.levels[id]) return { id, dz: 0, ...W.levels[id] }; const [t, f] = id.split('-'), T = W.towers[t], F = T.floors[f] || T.typ, b = W.levels[F.L]; return { ...b, id, base: F.L, dz: Math.round((T.z0 + 3.6 * (+f - T.f0) - b.z) * 1e4) / 1e4, own: T.own, t: T.n, n: F.n || b.n, note: F.n ? F.note : b.note, sign: F.sign, f: +f, tw: t };
+  if (W.levels[id]) return { id, dz: 0, ...W.levels[id] }; const [t, f] = id.split('-'), T = W.towers[t], F = T.floors[f] || T.typ, b = W.levels[F.L]; return { ...b, id, base: F.L, dz: Math.round((T.z0 + 3.6 * (+f - T.f0) - b.z) * 1e4) / 1e4, own: T.own, t: T.n, n: F.n || b.n, note: F.n ? F.note : b.note, sign: F.sign, desks: F.desks, f: +f, tw: t };
 }
 const kin = (a, b) => a === b || !!W.levels[a] && !!W.levels[b] && (W.levels[a].kin || a) === (W.levels[b].kin || b);
 function slope(a, b, w = .95) { // height on a moving stair, or null
@@ -271,7 +271,7 @@ function drawTrees(cy) {
   gl.uniform3f(u.camW, cam.a, cy, -cam.b); gl.uniform1f(u.time, calm ? 0 : time); gl.uniform1f(u.tol, 3); bind(u.CR, trees.cr || white, 9); gl.bindVertexArray(trees.vao); const buf = new Float32Array(trees.inst.length * 6);
   for (const [k, f, L] of by.values()) { L.forEach((q, i) => buf.set([q[1], q[2], q[3], q[4], q[5] * D2R, trees.kinds[k][5] * q[4]], i * 6)); gl.bindBuffer(gl.ARRAY_BUFFER, trees.ib); gl.bufferSubData(gl.ARRAY_BUFFER, 0, buf.subarray(0, L.length * 6)); const K = trees.kinds[k], n = Math.max(8, Math.round(K[1] * f)); gl.uniform1f(u.big, K[3] > 11 && trees.cr ? 1 : 0); gl.uniform1f(u.grow, Math.min(4.2, Math.pow(f, -.5)) * (K[2] ? 1 : 1.16)); gl.uniform1f(u.ragged, K[2] ? 0 : Math.min(1.6, .75 * Math.pow(f, -.5))); gl.drawElementsInstanced(gl.TRIANGLES, n * 6, gl.UNSIGNED_INT, K[0] * 24, L.length); stat.f += n * L.length; stat.d++; } gl.uniform1f(u.tol, 0);
 }
-const common = (p, M) => { gl.useProgram(p.p); const u = p.u; if (u.M) gl.uniformMatrix4fv(u.M, false, M); if (u.eye) gl.uniform1f(u.eye, eye); if (u.dim) gl.uniform1f(u.dim, dim); if (u.vp) gl.uniform2f(u.vp, vw, vh); if (u.camW) gl.uniform3f(u.camW, cam.a, cam.z + bob, -cam.b); return u; };
+const common = (p, M) => { gl.useProgram(p.p); const u = p.u; if (u.M) gl.uniformMatrix4fv(u.M, false, M); if (u.eye) gl.uniform1f(u.eye, eye); if (u.dim) gl.uniform1f(u.dim, dim); if (u.inn) gl.uniform1f(u.inn, L.in ? 1 : 0); if (u.vp) gl.uniform2f(u.vp, vw, vh); if (u.camW) gl.uniform3f(u.camW, cam.a, cam.z + bob, -cam.b); return u; };
 function draw(dt) {
   if (air.on) for (const id of new Set([main, ...slots.map(s => s.id), env])) { const s = id && store.get(id); if (s?.ok && s.air !== air.key) { lit(id, true); break; } } // one a frame
   const pw = air.on ? air.W : pW, pt = air.on ? air.T : pT, put = u => { if (air.on) air.put(u, cam, cam.z + bob); return u; };
@@ -412,7 +412,7 @@ function audio() {
 $('#snd').onclick = e => { sound.on = !sound.on; if (sound.on && !sound.c) audio(); sound.c?.[sound.on ? 'resume' : 'suspend'](); place = null; e.currentTarget.setAttribute('aria-pressed', sound.on); };
 
 /* ---------- panels ---------- */
-function panels(id) { for (const p of ['places', 'map', 'about', 'floors', 'meet', 'qr', 'dress', 'mood', 'rally', 'story']) { const on = p === id && $('#' + p).hidden; $('#' + p).hidden = !on; $(`[data-p=${p}]`)?.setAttribute('aria-expanded', on); } if (id === 'map') build.map(); meet.opened(id); meet.dressing(!$('#dress').hidden); }
+function panels(id) { for (const p of ['places', 'map', 'about', 'floors', 'meet', 'qr', 'dress', 'mood', 'rally', 'story', 'desk', 'team']) { const on = p === id && $('#' + p).hidden; $('#' + p).hidden = !on; $(`[data-p=${p}]`)?.setAttribute('aria-expanded', on); } if (id === 'map') build.map(); meet.opened(id); meet.dressing(!$('#dress').hidden); }
 document.querySelectorAll('[data-p]').forEach(b => b.onclick = () => panels(b.dataset.p)); document.querySelectorAll('.x').forEach(b => b.onclick = () => panels(null));
 $('#lab').onclick = e => { labels = !labels; e.currentTarget.setAttribute('aria-pressed', labels); };
 $('#still').onclick = e => { crowd.paused = !crowd.paused; e.currentTarget.setAttribute('aria-pressed', crowd.paused); e.currentTarget.textContent = crowd.paused ? 'ให้คนและรถขยับต่อ' : 'หยุดคนและรถไว้กับที่'; };
