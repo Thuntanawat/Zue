@@ -9,7 +9,7 @@ This is an unofficial model. It is not a site of Siam Commercial Bank, its group
    (c) OpenStreetMap contributors, Open Database License (ODbL) 1.0
    https://www.openstreetmap.org/copyright
 
-2. People and the bodies of the two bronze figures of the monument: Microsoft Rocketbox avatar library (reduced in size, recoloured, faces replaced by the visitor's own; the bronze figures were given new poses, clothes and heads)
+2. People, gestures, and the bodies of the two bronze figures of the monument: Microsoft Rocketbox avatar library (reduced in size, recoloured, faces replaced by the visitor's own; the bronze figures were given new poses, clothes and heads)
    Copyright (c) 2020 Microsoft. MIT License, text below.
    https://github.com/microsoft/Microsoft-Rocketbox
 
@@ -26,6 +26,9 @@ This is an unofficial model. It is not a site of Siam Commercial Bank, its group
 
 6. Font IBM Plex Sans Thai, loaded from Google Fonts
    Copyright (c) 2017 IBM Corp., SIL Open Font License 1.1
+
+7. Letters of the signs (data/type.json): outlines of a few letters of IBM Plex Sans Thai Looped Bold and IBM Plex Sans Bold
+   Copyright (c) 2017 IBM Corp. with Reserved Font Name "Plex", SIL Open Font License 1.1, full text in OFL.txt
 
 ================================================================================
 MIT License

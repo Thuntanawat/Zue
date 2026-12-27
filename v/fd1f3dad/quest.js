@@ -1,5 +1,6 @@
 // Rally, stories and golden leaves: ten signs with a riddle, a story with its sources and a question each, and small things to pick up on the way.
 import * as TH from './things.js';
+import { letters as parkLetters, middle, plate } from './signs.js';
 import { fest } from './fest.js';
 const $ = s => document.querySelector(s), PI = Math.PI, TAU = PI * 2, D2R = PI / 180, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), r2 = v => Math.round(v * 100) / 100, el = (t, c, s) => { const e = document.createElement(t); if (c) e.className = c; if (s !== undefined) e.textContent = s; return e; };
 const KEY = 'scbpark.rally', REACH = 3.8, FULL = 10, LESS = 7, RIGHT = 5, JUMP = 30, NAMES = ['ใบโพธิ์ทอง', 'พวงมาลัย', 'ดาวคริสต์มาส', 'กล่องของขวัญ', 'หัวใจ'], UNIT = ['ใบ', 'พวง', 'ดวง', 'กล่อง', 'ดวง'], LOOK = ['q_leaf', 'q_ring', 'q_star', 'gift', 'q_heart'];
@@ -29,14 +30,14 @@ const SHAPES = {
 
 /* ---------- the faces of the signs: one picture for all ---------- */
 function letters() {
-  const c = document.createElement('canvas'), x = c.getContext('2d'), w = 256, h = 320, f = '"IBM Plex Sans Thai","Noto Sans Thai",Thonburi,sans-serif'; c.width = w * 4; c.height = h * 3; x.textAlign = 'center'; x.textBaseline = 'middle';
-  const wrap = (t, y, size, max) => { x.font = `600 ${size}px ${f}`; const W = typeof Intl.Segmenter === 'function' ? [...new Intl.Segmenter('th', { granularity: 'word' }).segment(t)].map(q => q.segment) : t.split(/(?<= )/), L = ['']; for (const v of W) if (x.measureText(L.at(-1) + v).width > max && L.at(-1)) L.push(v.trimStart()); else L[L.length - 1] += v; const n = L.length; L.forEach((l, i) => x.fillText(l, 0, y + (i - (n - 1) / 2) * size * 1.32)); };
-  S.forEach((s, i) => { x.save(); x.translate((i % 4) * w, Math.floor(i / 4) * h); x.fillStyle = '#fbf9f4'; x.fillRect(0, 0, w, h); x.fillStyle = '#4a2478'; x.fillRect(0, 0, w, 74); x.translate(w / 2, 0); x.fillStyle = '#f6cf6a'; x.font = `700 40px ${f}`; x.fillText(s.rc ? 'RC' : 'เรื่องราว', 0, 40); x.fillStyle = '#2a1546'; if (s.rc) { x.font = `700 118px ${f}`; x.fillText(String(s.rc), 0, 146); } else { x.font = `700 96px ${f}`; x.fillText('i', 0, 146); } x.fillStyle = '#2f2b36'; wrap(s.t, 246, 25, w - 26); x.restore(); });
-  if (sign) { A.fill(sign.t, c); A.gl.generateMipmap(A.gl.TEXTURE_2D); }
+  const c = document.createElement('canvas'), x = c.getContext('2d'), w = 512, h = 640; c.width = w * 4; c.height = h * 3; 
+  S.forEach((s, i) => { x.save(); x.translate((i % 4) * w, Math.floor(i / 4) * h); x.fillStyle = '#fdfbf6'; x.fillRect(0, 0, w, h); x.fillStyle = '#3b1a63'; x.fillRect(0, 0, w, 196); x.translate(w / 2, 0); x.fillStyle = '#ffe08a'; middle(x, s.rc ? 'RC ' + s.rc : 'เรื่องราว', 0, s.rc ? 150 : 134, s.rc ? 150 : 98); x.fillStyle = '#1d1033';
+    const [z, ...L] = plate(s.t) || [0], y0 = 204 + (424 - L.length * z * 1.42) / 2; L.forEach((l, k) => middle(x, l, 0, y0 + (k + 1) * z * 1.42 - z * .36, z)); x.restore(); }); // broken into lines when the model was made
+  if (sign) { A.fill(sign.t, c); A.gl.generateMipmap(A.gl.TEXTURE_2D); const e = A.aniso(); if (e) A.gl.texParameterf(A.gl.TEXTURE_2D, e[0], e[1]); } c.width = c.height = 1;
 }
 function boards() {
   const { gl } = A, V = [], O = []; S.forEach((s, i) => { const [a, b, z, y] = s.b, n = [Math.cos(y * D2R), Math.sin(y * D2R)], t = [-n[1], n[0]], q = (u, v) => [a + n[0] * .0225 + t[0] * u * .285, z + 1.41 + v * .3563, -(b + n[1] * .0225 + t[1] * u * .285), (i % 4 + .5 + u * .5 * .985) / 4, (Math.floor(i / 4) + .5 - v * .5 * .985) / 3]; O.push(V.length / 5); V.push(...q(-1, -1), ...q(1, -1), ...q(1, 1), ...q(-1, -1), ...q(1, 1), ...q(-1, 1)); });
-  const v = gl.createVertexArray(); gl.bindVertexArray(v); A.vbo(new Float32Array(V)); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 20, 0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 20, 12); gl.bindVertexArray(null); sign = { v, O, t: A.tex(gl.LINEAR, gl.CLAMP_TO_EDGE, gl.LINEAR_MIPMAP_LINEAR) }; letters(); document.fonts?.load('700 60px "IBM Plex Sans Thai"', 'เรื่องราว RC').then(letters).catch(() => { });
+  const v = gl.createVertexArray(); gl.bindVertexArray(v); A.vbo(new Float32Array(V)); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 20, 0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 20, 12); gl.bindVertexArray(null); sign = { v, O, t: A.tex(gl.LINEAR, gl.CLAMP_TO_EDGE, gl.LINEAR_MIPMAP_LINEAR) }; letters(); parkLetters().then(ok => ok && letters());
 }
 
 /* ---------- today's leaves ---------- */
@@ -79,7 +80,7 @@ export const quest = {
   get any() { return S.length > 0; }, posts: (a, b) => { let d = 9; for (const s of S) if (s.b && A?.L?.id === s.L) { const q = Math.hypot(a - s.b[0], b - s.b[1]) - .27; if (q < d) d = q; } return d; },
   async init(api, m) {
     A = api; M = m; note = m.note; Q = await A.json('data/quest.json'); S = Q.s.filter(s => s.b); { const up = l => { const v = A.level(l); return v.z + (v.dz || 0); }; for (const s of S) s.b[2] += up(s.L); for (const q of Q.leaves) { const u = up(q[0]); if (u) q[2] = q[2].map(p => [p[0], p[1], p[2] + u]); } } RC = S.filter(s => s.rc).sort((a, b) => a.rc - b.rc); for (const k in SHAPES) { const s = new TH.Shape(); SHAPES[k](s); TH.add(k, s); } load(); scatter(); boards(); chip();
-    { const t = $('#top'), f = () => document.body.style.setProperty('--tb', Math.ceil(t.getBoundingClientRect().bottom) + 'px'); if (typeof ResizeObserver === 'function') new ResizeObserver(f).observe(t); f(); } $('#rchip').onclick = () => A.panels('rally'); $('#way').onclick = () => A.panels('rally'); this.ready = true; if (!$('#rally').hidden) paint();
+    { const t = $('#top'), f = () => document.body.style.setProperty('--tb', Math.ceil(t.getBoundingClientRect().bottom) + 'px'); if (typeof ResizeObserver === 'function') new ResizeObserver(f).observe(t); f(); const q = $('#side'), h = () => document.body.style.setProperty('--side', (q.offsetHeight > 4 ? q.offsetHeight + 8 : 0) + 'px'); if (typeof ResizeObserver === 'function') new ResizeObserver(h).observe(q); } $('#rchip').onclick = () => A.panels('rally'); $('#way').onclick = () => A.panels('rally'); this.ready = true; if (!$('#rally').hidden) paint();
   },
   opened(id) { if (id === 'rally' && this.ready) paint(); },
   enter() { share(); },

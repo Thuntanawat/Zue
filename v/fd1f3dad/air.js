@@ -80,6 +80,8 @@ export const air = {
   groundAt(a, b) { const i = H ? cell(a, b) : -1; return i < 0 ? null : H[i * 4 + 3]; },
   /** direct light on a person or a car: sun of this hour or the nearest lamps, 0..1 */
   at(a, b, z, day = 0) { if (!this.on || !H) return day; const i = cell(a, b); if (i < 0) return state.t === 2 ? .12 : state.q === 1 ? 0 : 1; if (state.t === 2) { const k = i * 4; return clamp((La[k] * .3 + La[k + 1] * .59 + La[k + 2] * .11) / .42, 0, 1); } if (state.q === 1) return 0; if (state.t === 0) return z + 1 > H[i * 4 + 2] ? 1 : 0; return day; },
+  /** the head of a wall program with the light of the hour in it */
+  shaded: s => s.replace('float rip(vec2 p)', AIR + ' float rip(vec2 p)').replace('vec3(.30,.345,.215)', 'vec3(.30,.345,.215)*aW').replace('500.)*.7', '500.)*.7*aG'),
   /** the program of a surface that knows the light of this hour */
   programs({ prog, VS_W, FS_W, VS_T, FS_T, OUTC }) {
     P.src = () => { if (P.W) return; const w = FS_W.replace('float rip(vec2 p)', AIR + ' float rip(vec2 p)').replace('vec3(.30,.345,.215)', 'vec3(.30,.345,.215)*aW').replace('500.)*.7', '500.)*.7*aG').replace(/o=fin\(c\); }\s*$/, `if(dot(n,w)>0.) n=-n; float wt0,sn0; c=air(c,z,n,rc,wt0,sn0); if(wt0>.02){ vec3 v=w/rc; float pd=smoothstep(.42,.60,aNz(z.xz*.33)*.7+aNz(z.xz*1.7)*.3), h0=texture(NZ,z.xz*.9+vec2(aT*.13,-aT*.11)).r-.5, h1=texture(NZ,z.zx*.8-vec2(aT*.12,aT*.09)).r-.5; vec3 m=normalize(vec3(h0*mix(.22,.05,pd),1.,h1*mix(.22,.05,pd))), r=reflect(v,m); r.y=abs(r.y); float fr=.03+.72*pow(1.-max(dot(-v,m),0.),4.); c=mix(c,textureLod(EV,eqr(r,ey),mix(3.6,.8,pd)).rgb*ge,clamp(fr*mix(.45,1.,pd)*wt0,0.,.85)); } o=fin(c); }`); P.W = prog(VS_W, w);
