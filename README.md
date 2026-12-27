@@ -8,4 +8,10 @@
 
 An unofficial walkable 3D model. It is not a site of Siam Commercial Bank, its group companies or any shop named in it. All pictures are computer generated.
 
+## ข้อมูลที่เก็บ
+
+- คำถามและคำตอบที่คุยกับคุณมาณพ (AI จำลอง) ถูกบันทึกไว้วิเคราะห์ ไม่เก็บชื่อ ตัดเบอร์โทร อีเมล และเลขยาวๆ ออกก่อนส่ง
+- ผลเรียน เหรียญ และ voucher เก็บเมื่อผู้เรียนกดบันทึกผลกับระบบ ดูและลบของตัวเองได้
+- แชตในห้อง ตำแหน่ง และใบหน้าไม่ถูกเก็บ
+
 Licences of the parts used: [LICENSES.txt](LICENSES.txt)
