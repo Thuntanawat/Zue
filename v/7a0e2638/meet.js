@@ -301,7 +301,7 @@ export const meet = {
   },
   qr: { show: qrShow, link: inviteLink, poster, invited: h => invited(h, A.W), facing },
   get studio() { return !!S.studio; }, get third() { return S.third; }, get on() { return S.on; }, guests, state: S, Me, P, FLY, take, drop, putDown, offer, answer, send, enter, quit, run, first, look, home, wear, photo, goTo, act, context, things,
-  fest, host, school: learn, after(D, B, common) { if (ready) { fest.after(D, B, common); quest.after(D, B, common); learn.after(D, B); } }, posts: (a, b) => Math.min(fest.posts(a, b), quest.posts(a, b), host.posts(a, b)), opened: id => { quest.opened(id); desk.opened(id); host.opened(); learn.opened(id); },
+  fest, host, school: learn, note: t => note(t), after(D, B, common) { if (ready) { fest.after(D, B, common); quest.after(D, B, common); learn.after(D, B); } }, posts: (a, b) => Math.min(fest.posts(a, b), quest.posts(a, b), host.posts(a, b)), opened: id => { quest.opened(id); desk.opened(id); host.opened(); learn.opened(id); },
   frame: studio, step, tags() { tags(); if (ready) { fest.tags(A.project); quest.tags(A.project); desk.tags(A.project); host.tags(A.project); learn.tags(A.project); } }, mapDots(svg) { mapDots(svg); quest.mapDots(svg); }, dressing, near: nearThing, get clock() { return clock; }, get id() { return myId; }, get rooms() { return { main, world, faces, lobby }; }, get shown() { return shown; }, get offerIn() { return inOffer; },
   turn(dx, v) { const s = S.studio; s.yaw += dx; s.vy = v; }, hold(d) { S.studio.drag = d; },
   tap(q, x, y) { // a tap on a person, a thing within reach, or a table while something is in the hand
