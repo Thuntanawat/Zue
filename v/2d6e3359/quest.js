@@ -36,7 +36,7 @@ function letters() {
   if (sign) { A.fill(sign.t, c); A.gl.generateMipmap(A.gl.TEXTURE_2D); const e = A.aniso(); if (e) A.gl.texParameterf(A.gl.TEXTURE_2D, e[0], e[1]); } c.width = c.height = 1;
 }
 function boards() {
-  const { gl } = A, V = [], O = []; S.forEach((s, i) => { const [a, b, z, y] = s.b, n = [Math.cos(y * D2R), Math.sin(y * D2R)], t = [-n[1], n[0]], q = (u, v) => [a + n[0] * .0225 + t[0] * u * .285, z + 1.41 + v * .3563, -(b + n[1] * .0225 + t[1] * u * .285), (i % 4 + .5 + u * .5 * .985) / 4, (Math.floor(i / 4) + .5 - v * .5 * .985) / 3]; O.push(V.length / 5); V.push(...q(-1, -1), ...q(1, -1), ...q(1, 1), ...q(-1, -1), ...q(1, 1), ...q(-1, 1)); });
+  const { gl } = A, V = [], O = []; S.forEach((s, i) => { O.push(V.length / 5); for (const f of [1, -1]) { /* the words stand on both sides */ const [a, b, z, y] = s.b, n = [f * Math.cos(y * D2R), f * Math.sin(y * D2R)], t = [-n[1], n[0]], q = (u, v) => [a + n[0] * .0225 + t[0] * u * .285, z + 1.41 + v * .3563, -(b + n[1] * .0225 + t[1] * u * .285), (i % 4 + .5 + u * .5 * .985) / 4, (Math.floor(i / 4) + .5 - v * .5 * .985) / 3]; V.push(...q(-1, -1), ...q(1, -1), ...q(1, 1), ...q(-1, -1), ...q(1, 1), ...q(-1, 1)); } });
   const v = gl.createVertexArray(); gl.bindVertexArray(v); A.vbo(new Float32Array(V)); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 20, 0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 20, 12); gl.bindVertexArray(null); sign = { v, O, t: A.tex(gl.LINEAR, gl.CLAMP_TO_EDGE, gl.LINEAR_MIPMAP_LINEAR) }; letters(); parkLetters().then(ok => ok && letters());
 }
 
@@ -101,7 +101,7 @@ export const quest = {
   },
   blobs(b) { if (!this.ready) return; const c = A.cam; for (const s of S) if (seen(s.L) && Math.hypot(s.b[0] - c.a, s.b[1] - c.b) < 40) b.push([s.b[0], s.b[1], s.b[2] + .012, s.b[3] * D2R, .36, .36, 0, .62]); for (const l of leaves) if (!l.off && seen(l.L) && Math.hypot(l.a - c.a, l.b - c.b) < 26) b.push([l.a, l.b, l.z + .012, 0, .19, .19, 0, .34]); },
   after(D, B, common) {
-    if (!this.ready || !sign) return; const { gl } = A, c = D.cam || A.cam, L = []; S.forEach((s, i) => { if (seen(s.L) && Math.hypot(s.b[0] - c.a, s.b[1] - c.b) < 90) L.push(i); }); if (L.length) { const u = common(B.board, D.M); A.bind(u.T, sign.t, 0); gl.disable(gl.BLEND); gl.bindVertexArray(sign.v); for (const i of L) gl.drawArrays(gl.TRIANGLES, sign.O[i], 6); gl.bindVertexArray(null); }
+    if (!this.ready || !sign) return; const { gl } = A, c = D.cam || A.cam, L = []; S.forEach((s, i) => { if (seen(s.L) && Math.hypot(s.b[0] - c.a, s.b[1] - c.b) < 90) L.push(i); }); if (L.length) { const u = common(B.board, D.M); A.bind(u.T, sign.t, 0); gl.disable(gl.BLEND); gl.bindVertexArray(sign.v); for (const i of L) gl.drawArrays(gl.TRIANGLES, sign.O[i], 12); gl.bindVertexArray(null); }
     if (A.air.ok) { const g = [], n = A.air.on && A.air.night ? 1 : .42, C = [[1, .76, .32], [1, .95, .80], [1, .80, .34], [1, .55, .42], [1, .36, .46]][fest.on]; for (const l of leaves) { if (l.off || !seen(l.L)) continue; const d = Math.hypot(l.a - c.a, l.b - c.b); if (d > 70) continue; const w = n * (.30 + .10 * Math.sin(clock * 2.3 + l.ph)) * clamp((70 - d) / 20, 0, 1); g.push([l.a, l.b, l.z + 1.08, .42, C[0] * w, C[1] * w, C[2] * w, .42]); } if (g.length) A.air.glow(g, D.M, D.bs, A.cam, D.cy, B.dim, B.pxa); }
     gl.depthMask(true);
   },

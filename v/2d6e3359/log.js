@@ -44,7 +44,7 @@ const view = {
 };
 
 /* ---------- telling, and keeping ---------- */
-const SAY = 'ระบบบันทึกคำถามและคำตอบทุกครั้งไว้ให้ผู้จัดทำวิเคราะห์';
+const SAY = 'ระบบบันทึกคำถามและคำตอบทุกครั้งไว้ให้ผู้จัดทำวิเคราะห์', who = () => place === web ? 'ไม่เก็บชื่อ' : 'ผูกกับบัญชี Claude ของคุณ';
 export const log = {
   get on() { return !!place; }, get place() { return place; }, view, claude, web, test: { get code() { return code; }, get told() { return told; } },
   async init(api) { // api: { json, note, panels, keep, fest }
@@ -55,9 +55,9 @@ export const log = {
     } catch (e) { console.warn('log', e?.code || e?.message); } $('#hrec').hidden = !place; if (place) $('#hkeep').textContent = place === web ? 'คำถามและคำตอบทุกครั้งถูกบันทึกไว้ในฐานข้อมูลของผู้จัดทำที่สิงคโปร์เพื่อวิเคราะห์ ไม่เก็บชื่อ เบอร์โทร อีเมล และเลขยาวๆ ถูกตัดออกก่อนส่ง เรื่องอ่อนไหวหรือเรื่องส่วนตัวเก็บแค่ว่ามีคนถาม ไม่เก็บข้อความ อยากให้ลบ แจ้งรหัสใต้ช่องคุยกับผู้จัดทำ' : 'คำถามและคำตอบถูกบันทึกไว้วิเคราะห์ โดยผูกกับบัญชี Claude ของคุณ เจ้าของหน้านี้อ่านได้ เบอร์โทร อีเมล และเลขยาวๆ ถูกตัดออกก่อน';
   },
   /** says that it is written down: in the talk when it opens, or as a note for whoever comes near */
-  tell(box) { if (!place || (told && !box)) return; if (!box) { told = true; A.note(`คุยกับคุณมาณพ (AI จำลอง) ได้เลย ${SAY} ไม่เก็บชื่อ`); return; } if (box.querySelector('.rec')) return; told = true; box.prepend(el('p', 'rec', `${SAY} ไม่เก็บชื่อ ตัดเบอร์โทร อีเมล และเลขยาวๆ ออกก่อน ไม่ควรพิมพ์ข้อมูลลับ`)); },
+  tell(box) { if (!place || (told && !box)) return; if (!box) { told = true; A.note(`คุยกับคุณมาณพ (AI จำลอง) ได้เลย ${SAY} ${who()}`); return; } if (box.querySelector('.rec')) return; told = true; box.prepend(el('p', 'rec', `${SAY} ${who()} ตัดเบอร์โทร อีเมล และเลขยาวๆ ออกก่อน ไม่ควรพิมพ์ข้อมูลลับ`)); },
   /** x: { q, a, k topic, h set|claude|none, c typed|chip, m mood, names } */
   add(x) { if (!place || !told) return; const quiet = QUIET.has(x.k); place.add({ t: minute(new Date()), v: code, n: ++n, w: inWeb() ? 'web' : 'claude', k: quiet ? 'quiet' : x.k || '', h: x.h, c: x.c, m: quiet ? '' : x.m || '', f: A.fest() || 0, q: quiet ? '' : mask(x.q, x.names).slice(0, 200), a: quiet ? '' : mask(x.a, x.names).slice(0, 320) }); },
   /** the line under the talk */
-  line(p) { if (place) p.append(` · บันทึกคำถามและคำตอบทุกครั้งไว้ให้ผู้จัดทำวิเคราะห์ ไม่เก็บชื่อ รหัส ${code}`); }
+  line(p) { if (place) p.append(` · บันทึกคำถามและคำตอบทุกครั้งไว้ให้ผู้จัดทำวิเคราะห์ ${who()} รหัส ${code}`); }
 };

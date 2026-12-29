@@ -27,3 +27,4 @@ details{border-top:1px solid var(--line);padding:4px 0}summary{cursor:pointer;mi
 @media(min-width:760px){.two{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;align-items:start}.list.cols{grid-template-columns:1fr 1fr}}
 @media print{header.top,button{display:none}}
 body>.foot{max-width:1080px;margin:0 auto;padding:0 16px 34px}
+.card>h2:first-child{margin-top:2px}
