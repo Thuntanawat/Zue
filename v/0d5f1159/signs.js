@@ -1,5 +1,5 @@
-// Every sign of the model, written again with real letters: the wall beside a sign is drawn over the letters in the photographs
-// and the words are set on top, so they stay sharp from any distance and in any light.
+// Every sign of the model, written with real letters, so they stay sharp from any distance and in any light. Inside, the pictures carry no letters
+// and only the words are set (kind 1); outside, the wall beside a sign is drawn over the letters of the older pictures first (kind 0).
 // Letters: IBM Plex Sans Thai Looped (SIL OFL 1.1).
 const S = 84, AW = 2048, PAD = 10; const clamp = (x, a, b) => Math.min(b, Math.max(a, x)); let X = null, D = null, P = null, TY = null, face = null, sets = new Map();
 /** Every word of the world is kept as outlines, set once when the model was made (v13/type.py). A device only fills them in: no font to wait for and no text to measure,
@@ -32,7 +32,7 @@ async function build(key, zones) {
   const F = D.f.map(lin), V = [], O = [];
   for (const [z, w, a, b, h, nx, ny, sw, sh, mode, m0, f, base, oL, oR, o] of L) { // o.B: a board of its own [width, height, middle]; o.t: words only
     const t = T.get(w); if (!t) continue; const iw = t.r + t.l, ih = t.a + t.d, far = Math.max(Math.abs(oL), Math.abs(oR)), m = m0 + (far > .03 ? far * .8 : 0), side = mode === 0, Q = o?.B, hw = Q ? Q[0] / 2 : o?.t ? sw / 2 + .03 : side ? sw / 2 + m : sw * .53 + .05, hh = Q ? Q[1] / 2 : o?.t ? sh * .72 : side ? sh * .66 + far * .4 : sh / 2 + m, dy = Q ? h - Q[2] : 0, dx = o?.x || 0, k = Q ? Math.min((o.w || Q[0] - .16) / iw, sh * (o.n ? 1.02 : 1.16) / ih) : o?.t ? Math.min(sw * (sw > 1.9 ? .93 : 1.04) / iw, sh * 1.18 / ih) : Math.min((side ? sw + m * .9 : sw * 1.02) / iw, sh * 1.12 / ih), U = [-ny, nx], cy = Q ? Q[2] : h, p = (x, y, e) => { const g = e + oL + (oR - oL) * clamp(x / sw + .5, -.2, 1.2), A = a + U[0] * x + nx * g, B = b + U[1] * x + ny * g; return [A, cy + y, -B]; };
-    const cu = t.u + PAD + (t.r - t.l) / 2, cv = t.y + (t.d - t.a) / 2, rw = iw / 2 + 4, rh = ih / 2 + 4, bg = lin('#' + (o?.bg || base)), fl = clear(o?.fg ? lin(o.fg) : F[f], bg, sh > .45), kind = Q ? 3 : o?.t ? 2 : 0, up = o?.t ? .010 : .006, r = [];
+    const cu = t.u + PAD + (t.r - t.l) / 2, cv = t.y + (t.d - t.a) / 2, rw = iw / 2 + 4, rh = ih / 2 + 4, bg = lin('#' + (o?.bg || base)), fl = clear(o?.fg ? lin(o.fg) : F[f], bg, sh > .45), kind = Q ? 3 : o?.t ? 2 : z === 'x' ? 0 : 1, up = o?.t ? .010 : .006, r = [];
     for (const [i, j] of [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]]) { const x = i * hw, y = j * hh, A = side ? p(-hw, y, .004) : p(x, -hh, .004), B = side ? p(hw, y, .004) : p(x, hh, .004); r.push(...p(x, y, up), i, j, (x - dx) / k / rw, -(y - dy) / k / rh, ...A, ...B, ...fl, ...bg, cu / AW, cv / AH, rw / AW, rh / AH, side ? 0 : 1, kind, 1 / (k * S), side ? Math.min(.2, m * .45 / hw) : .02); }
     O.push({ z, c: [a, cy, -b], n: [nx, 0, -ny], r: Math.hypot(hw, hh), h: Q ? Q[1] * .5 : sh, i: V.length / N }); V.push(...r);
   }
@@ -44,11 +44,11 @@ precision highp float; layout(location=0) in vec3 p; layout(location=1) in vec4 
 void main(){ w=p+sh; wa=a+sh; wb=b+sh; uv4=t; fg=f; bg=g; rc4=r; kk=k; gl_Position=M*vec4(w,1.); }`;
 /** the fragment program is the one of the walls with another main part, so that signs get the same photographs and the same light */
 const head = s => s.slice(0, s.indexOf('void main()')).replace('in vec2 uv; in vec4 vc;', 'in vec3 wa,wb; in vec4 uv4; flat in vec3 fg,bg; flat in vec4 rc4,kk; uniform sampler2D LT; uniform vec2 ls;');
-const main = (air, late) => `void main(){ vec3 n=face(w); float rc=length(w), q=kk.x<.5?uv4.x:uv4.y; vec3 c=bg*(.95+.07*uv4.y); if(kk.y<.5) c=mix(photo(bg,wa,n),photo(bg,wb,n),clamp(q*.5+.5,0.,1.)); const vec3 Y=vec3(.299,.587,.114);
- float l0=dot(c,Y), lf=dot(fg,Y); vec3 k=kk.y>.5?fg:fg*(lf>.59?clamp(.74+l0*.5,.80,1.):clamp(l0*1.38,.5,1.05)); 
+const main = (air, late) => `void main(){ vec3 n=face(w); float rc=length(w), q=kk.x<.5?uv4.x:uv4.y; vec3 c=bg*(.95+.07*uv4.y); if(kk.y<1.5) c=mix(photo(bg,wa,n),photo(bg,wb,n),clamp(q*.5+.5,0.,1.)); const vec3 Y=vec3(.299,.587,.114);
+ float l0=dot(c,Y), lf=dot(fg,Y); vec3 k=kk.y>1.5?fg:fg*(lf>.59?clamp(.74+l0*.5,.80,1.):clamp(l0*1.38,.5,1.05)); 
  vec2 e=rc4.xy+uv4.zw*rc4.zw, T=e*ls, fx=dFdx(T), fy=dFdy(T); float px=max(length(fx),length(fy)), a=0.; if(max(abs(uv4.z),abs(uv4.w))<1.) a=texture(LT,e).r; a=clamp((a-.5)*max(1.,1.1/max(px,.02))+.5,0.,1.);
  ${air || 'c=mix(c,k,a);'}
- vec2 h=1.-abs(uv4.xy); float s=smoothstep(0.,kk.w,h.x)*smoothstep(0.,.20,h.y); if(kk.y>2.5){ h/=max(fwidth(uv4.xy),1e-5); s=clamp(min(h.x,h.y),0.,1.); } else if(kk.y>1.5) s=a; o=fin(c); ${late} o=vec4(o.rgb*s,s); }`;
+ vec2 h=1.-abs(uv4.xy); float s=smoothstep(0.,kk.w,h.x)*smoothstep(0.,.20,h.y); if(kk.y>2.5){ h/=max(fwidth(uv4.xy),1e-5); s=clamp(min(h.x,h.y),0.,1.); } else if(kk.y>.5) s=a; o=fin(c); ${late} o=vec4(o.rgb*s,s); }`;
 const AIRY = 'vec3 z=w+camW; if(dot(n,w)>0.) n=-n; float wt0,sn0; vec3 c0=c; c=air(c,z,n,rc,wt0,sn0); vec3 g1=k*clamp(c/max(c0,vec3(.02)),0.,2.2); if(lf<dot(bg,Y)){ c*=1.+.60*aM.x; g1=min(g1,c*.36); } else g1=mix(g1,max(g1,k*mix(.86,.70,aI.x)),aM.x); c=mix(c,g1,a);';      // after dark bright words shine and dark words stand before a washed wall
 export const signs = {
   init(x) { X = x; },
@@ -58,7 +58,7 @@ export const signs = {
   need(L) { if (!D) return; const key = L.zones.includes('a') ? 'a' : 'G'; if (L.grid !== 'G' && L.grid !== 'm' && key !== 'a') return; let s = sets.get(key); if (!s) { sets.set(key, s = { ok: false }); build(key, key === 'a' ? ['a'] : ['x', 'h', 'w', 'e', 'v', 'r', 'm', 'k', 'u']).then(r => { if (r) Object.assign(s, r, { ok: true }); else setTimeout(() => sets.delete(key), 6000); }).catch(e => { console.warn('signs', e); }); } return s; },
   /** G: { L, cam, cy, ballIn, near, zones, pxa } ; set(p) prepares the uniforms the walls have too */
   draw(G, set) {
-    const L = G.L, out = []; for (const s of [this.need(L)]) { if (!s?.ok) continue; const R = []; for (const o of s.O) { if (!L.zones.includes(o.z) || G.near(o.z) > 60 || !G.zones.get(o.z)?.ok) continue; const dx = o.c[0] - G.cam.a, dy = o.c[1] - G.cy, dz = o.c[2] + G.cam.b, d = Math.hypot(dx, dy, dz); if (dx * o.n[0] + dz * o.n[2] >= -.01 * d || o.h / d / G.pxa < 3.2 || !G.ballIn(dx, dy, dz, o.r)) continue; const q = R.at(-1); q && q[0] + q[1] === o.i ? q[1] += 6 : R.push([o.i, 6]); } if (R.length) out.push([s, R]); }
+    const L = G.L, out = []; for (const s of [this.need(L)]) { if (!s?.ok) continue; const R = []; for (const o of s.O) { if (!L.zones.includes(o.z) || G.near(o.z) > 110 || !G.zones.get(o.z)?.ok) continue; const dx = o.c[0] - G.cam.a, dy = o.c[1] - G.cy, dz = o.c[2] + G.cam.b, d = Math.hypot(dx, dy, dz); if (dx * o.n[0] + dz * o.n[2] >= -.01 * d || o.h / d / G.pxa < 1.9 || !G.ballIn(dx, dy, dz, o.r)) continue; const q = R.at(-1); q && q[0] + q[1] === o.i ? q[1] += 6 : R.push([o.i, 6]); } if (R.length) out.push([s, R]); }
     if (!out.length) return 0; const { gl } = X, u = set(G.lit ? this.lit() : this.day()); gl.uniform3f(u.sh, -G.cam.a, -G.cy, G.cam.b); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-3, -6); let n = 0;
     for (const [s, R] of out) { X.bind(u.LT, s.t, 15); gl.uniform2f(u.ls, s.w, s.h); gl.bindVertexArray(s.vao); for (const [i, k] of R) { gl.drawArrays(gl.TRIANGLES, i, k); n += k / 6; } } gl.bindVertexArray(null); gl.disable(gl.POLYGON_OFFSET_FILL); gl.depthMask(true); gl.disable(gl.BLEND); return n;
   },
