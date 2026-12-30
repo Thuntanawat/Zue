@@ -152,6 +152,7 @@ export const fest = {
   },
   choose(s) { const n = { ...A.air.state, ...s }; if (s.f === 1 && s.q === undefined) n.q = 0; if (s.f > 1 && s.q === undefined) n.q = 2; if (s.q === 1 && n.f === 2) n.f = 0; apply(n).catch(e => console.warn(e.message)); try { localStorage.setItem(KEY, JSON.stringify({ t: n.t })); } catch { } mood.v++; mood.by = 'me'; this.share(); },
   /** small joys for the rally: a glint, a burst of paper with a chime, the chime alone */
+  fling, now: () => clock,
   spark(a, b, z) { const L = []; for (let i = 0; i < 26; i++) { const t = Math.random() * TAU, s = .3 + 1.1 * Math.random(); L.push([a, b, z, clock, Math.cos(t) * s, Math.sin(t) * s, .5 + 1.4 * Math.random(), .8, 1.5, 1.1, .45, 4, .016 + .014 * Math.random(), Math.random(), z - 9]); } fling(L); },
   cheer(a, b, z) { joy('g', a, b, z, clock); boom('g'); }, chime() { boom('g'); },
   /** what the others of the room see; the newest choice wins */
