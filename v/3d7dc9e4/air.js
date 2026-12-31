@@ -14,7 +14,7 @@ vec4 aW_=vec4(-1.,0.,-1.,0.); float aDl=0.; // window here: which one (x,y), kin
 float aUp(vec2 q,float y,int k){ vec2 g=q-.5,f=fract(g); ivec2 i=clamp(ivec2(floor(g)),ivec2(0),ivec2(${GW - 2},${GH - 2})); vec4 h=vec4(texelFetch(HT,i,0)[k],texelFetch(HT,i+ivec2(1,0),0)[k],texelFetch(HT,i+ivec2(0,1),0)[k],texelFetch(HT,i+ivec2(1,1),0)[k]), s=smoothstep(vec4(-.5),vec4(.1),vec4(y)-h); return mix(mix(s.x,s.y,f.x),mix(s.z,s.w,f.x),f.y); }
 vec3 aFog(vec3 l,float d){ return mix(aF.rgb,l,exp(-d*aF.w)); }
 vec3 air(vec3 c,vec3 z,vec3 n,float d,out float wet,out float snw){ // c what the day picture shows, z place, n outward direction, d distance to the eye
-  wet=0.; snw=0.; vec3 l=pow(max(c,0.),vec3(2.2)); if(aI.x>.5){ float k=clamp(aI.y+(1.-aI.y)*smoothstep(aI.z*.35,aI.z,z.y),0.,1.); return pow(max(l*mix(vec3(1.),aR,k)*mix(vec3(1.),vec3(1.05,1.,.92),aM.x),0.),vec3(.4545)); }
+  wet=0.; snw=0.; vec3 l=pow(max(c,0.),vec3(2.2)); if(aI.x>.5){ float k=clamp(aI.y+(1.-aI.y)*smoothstep(aI.z*.35,aI.z,z.y),0.,1.); l=max(l*mix(vec3(1.),aR,k)*mix(vec3(1.),vec3(1.05,1.,.92),aM.x),0.); if(aI.w>0.) l=mix(l,aFog(l,d),aI.w*smoothstep(12.,26.,d)); /* a house seen from the open lies in the same haze as all else */ return pow(l,vec3(.4545)); }
   vec2 ab=vec2(z.x,-z.z), nb=vec2(n.x,-n.z), q=(ab+nb*.6-vec2(${A0}.,${B0}.))/${CS}; bool inn=q.x>1.&&q.y>1.&&q.x<${GW - 2}.&&q.y<${GH - 2}.; float od=1.,sd=1.,sn=1.,g=0.; vec3 m=vec3(0.);
   if(inn){ od=aUp(q,z.y,0); sd=aUp(q,z.y,1); sn=aH==1?sd:aUp(q,z.y,2); g=texelFetch(HT,ivec2(q),0).w; m=texture(LM,q/vec2(${GW}.,${GH}.)).rgb; m*=m*1.2; } else { g=-1.; }
   float up=max(z.y-g,0.), Y=dot(l,vec3(.2126,.7152,.0722)), hs=.62+.38*od, e=.36*hs+.98*sd*max(dot(n,aD),0.); e=max(e,Y/.66); if(aDl>0.) e=max(1.088*pow(aDl,2.2),.03); vec3 al=min(l/e,vec3(.92));
@@ -93,11 +93,11 @@ export const air = {
   get W() { return P.W; }, get T() { return P.T; }, get S() { return P.S; },
   /** values shared by all surfaces of a frame */
   put(u, cam, cy) {
-    if (!u.HT) return; X.bind(u.HT, HT, 13); X.bind(u.LM, LM, 14); const n = state.t === 2, d = state.t === 0, r = state.q === 1, D = W.sun, S = light();
+    if (cy) { const o = this.open(cam.a, cam.b, cy); this.eo = this.eo === undefined || X.calm ? o : this.eo + (o - this.eo) * .05; } if (!u.HT) return; X.bind(u.HT, HT, 13); X.bind(u.LM, LM, 14); const n = state.t === 2, d = state.t === 0, r = state.q === 1, D = W.sun, S = light();
     gl.uniform4f(u.aM, n ? 1 : 0, d ? 1 : 0, r ? 1 : state.f === 1 ? .0 : 0, state.f === 2 ? 1 : 0); gl.uniform3f(u.aD, D[0], D[2], -D[1]); gl.uniform3fv(u.aS, S.dir); gl.uniform3fv(u.aC, S.sun); gl.uniform3fv(u.aK, S.sky); gl.uniform3fv(u.aL, S.lamp); if (u.aR) gl.uniform3fv(u.aR, S.room); if (u.aW) gl.uniform3fv(u.aW, S.water); if (u.aG) gl.uniform1f(u.aG, n ? 0 : r ? 0 : 1); if (u.aT) gl.uniform1f(u.aT, X.calm ? 0 : X.time()); if (u.aH) gl.uniform1i(u.aH, d ? 2 : 1); gl.uniform4f(u.aF, ...S.fog); if (u.camA) gl.uniform3f(u.camA, cam.a, cy, -cam.b); if (u.aI) gl.uniform4f(u.aI, 0, 0, 1, 1);
   },
   /** rooms keep their lamps; how much of their light is daylight differs */
-  zone(u, z) { if (!u.aI) return; const k = { x: null, c: null, h: [.30, 26], w: [.34, 30], e: [.30, 30], k: [.18, 60], m: [.12, 60], u: [.05, 60], r: [.35, 60], t: [.4, 60] }[z]; if (k === null) gl.uniform4f(u.aI, 0, 0, 1, 1); else gl.uniform4f(u.aI, 1, (k || [.30, 90])[0], (k || [.30, 90])[1], 0); },
+  zone(u, z) { if (!u.aI) return; const k = { x: null, c: null, h: [.30, 26], w: [.34, 30], e: [.30, 30], k: [.18, 60], m: [.12, 60], u: [.05, 60], r: [.35, 60], t: [.4, 60] }[z]; if (k === null) gl.uniform4f(u.aI, 0, 0, 1, 1); else gl.uniform4f(u.aI, 1, (k || [.30, 90])[0], (k || [.30, 90])[1], this.eo || 0); },
   get light() { return light(); },
   sky(u) { if (u.aX) gl.uniform3f(u.aX, state.t === 2 ? 1 : 0, state.t === 0 && state.q !== 1 ? 1 : 0, state.q === 1 && state.t !== 2 ? 1 : 0); if (u.aT) gl.uniform1f(u.aT, X.calm ? 0 : X.time()); },
   /** surroundings of picture s in this light: { E, sh, lum } ; made once per picture and hour */
