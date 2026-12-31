@@ -134,7 +134,7 @@ export const host = {
     F.z = A.floorAt(AT.lv, F.a, F.b); if ((tick -= dt) < 0) { tick = .2; if (!A.busy) { sense(); if (d < 6.5) log.tell(); } if (open && d > 4.9) A.panels(null); if (seen && d < 2.6) { seen = false; show(); } } talking(); clasping(dt); attend(dt); if (d < 26 || line || hand) { F.gaze(dt); F.pose(dt); } frame(dt);
   },
   hide() { list.length = 0; }, ready(D) { list.length = 0; if (F && A.L.id === AT.lv && D.ballIn(F.a - D.cam.a, F.z + 1 - D.cy, -(F.b - D.cam.b), 1.3)) list.push(F); else sight.seen = false; return list.length; },
-  blobs(b) { if (list.length) b.push([F.a, F.b, F.z + .012, F.yaw, .30, .27, 0, .66]); }, pass(mode, D) { if (!mode && list.length) sight.of(() => drawFigure(mode, D, list)); }, mesh(u) { if (!prop || !list.length) return; const w = M.inHand(F, prop.k); TH.draw(u, prop.k, w.a, w.b, w.z, w.yaw, 0, w.tip || 0, w.roll || 0); },
+  blobs(b) { if (list.length) b.push([F.a, F.b, F.z + .012, F.yaw, .30, .27, 0, .66]); }, under(D) { if (F && A.L.id === AT.lv && list.length && D.ballIn(F.a - D.cam.a, F.z + 1 - D.cy, -(F.b - D.cam.b), 1.3)) drawFigure(0, D, list); }, pass(mode, D) { if (!mode && list.length) sight.of(() => drawFigure(mode, D, list)); }, mesh(u) { if (!prop || !list.length) return; const w = M.inHand(F, prop.k); TH.draw(u, prop.k, w.a, w.b, w.z, w.yaw, 0, w.tip || 0, w.roll || 0); },
   posts: (a, b) => A?.L?.id === AT.lv && F ? Math.hypot(a - F.a, b - F.b) - .27 : 9,
   tags, opened, enter() { noteText(); },
   /** what somebody in the room says to him (2) or that he talks with Claude for himself (3) */
